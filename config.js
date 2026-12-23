@@ -1,14 +1,14 @@
 /* Edit this file to personalize your website. No build tools required. */
 window.SITE_CONFIG = {
-  name: "Your Name",
-  initials: "YN",
-  role: "Civil Engineer | Hydropower | GIS",
-  tagline: "Engineering insight, geospatial thinking and practical project experience.",
+  name: "Narayan Shrestha",
+  initials: "NS",
+  role: "Civil Engineer | Hydropower",
+  tagline: "Engineering insight, Project experience.",
   location: "Nepal",
-  email: "your.email@example.com",
-  phone: "",
+  email: "nrynshrestha606@gmail.com",
+  phone: "9849781681",
   linkedin: "",
   github: "",
-  about: "I work across civil engineering, hydropower development and geospatial applications. This website is a place to share professional work, technical notes, project experience and useful GIS resources.",
+  about: "I work across civil engineering, hydropower development and project management. This website is a place to share professional work, technical notes, project experience and useful GIS resources.",
   availability: "Open to professional collaboration"
 };
