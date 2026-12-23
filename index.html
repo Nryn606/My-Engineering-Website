@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Personal engineering portfolio, hydropower GIS map and technical resources for Nepal.">
+<meta name="theme-color" content="#102a43">
+<title>Your Name | Engineering & GIS</title>
+<link rel="preconnect" href="https://unpkg.com"><link rel="preconnect" href="https://tile.openstreetmap.org">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="#home"><span class="brand-mark">YN</span><span id="brandName">Your Name</span></a>
+<button class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>
+<nav id="nav"><a href="#home">Home</a><a href="#about">About</a><a href="#work">Work</a><a href="#gis">GIS Map</a><a href="#notes">Resources</a><a class="nav-contact" href="#contact">Contact</a></nav></header>
+<main>
+<section class="hero" id="home"><div class="hero-copy"><div class="eyebrow"><span class="pulse"></span> ENGINEERING · HYDROPOWER · GEOSPATIAL</div>
+<h1>Turning engineering data into <em>useful insight.</em></h1><p id="tagline">Engineering insight, geospatial thinking and practical project experience.</p>
+<div class="hero-actions"><a class="btn primary" href="#gis">Explore Nepal GIS map ↗</a><a class="btn secondary" href="#work">View professional work</a></div>
+<div class="hero-meta"><span>⌖ <b id="location">Nepal</b></span><span>◈ Civil engineering & GIS</span></div></div>
+<div class="hero-visual"><div class="visual-grid"></div><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="visual-card"><span class="card-kicker">GEOSPATIAL EXPLORER</span><div class="mini-map"><div class="mountain m1"></div><div class="mountain m2"></div><div class="map-line"></div><span class="map-pin p1"></span><span class="map-pin p2"></span><span class="map-pin p3"></span></div><div class="visual-foot"><span>NEPAL · GIS</span><span class="live-dot">● DATA-DRIVEN</span></div></div><div class="floating-tag">01 / ENGINEERING</div></div></section>
+<section class="ticker"><span>HYDROPOWER</span><i>✳</i><span>GIS & REMOTE SENSING</span><i>✳</i><span>CIVIL WORKS</span><i>✳</i><span>HYDROLOGY</span><i>✳</i><span>TECHNICAL RESOURCES</span></section>
+<section class="section about-section" id="about"><div class="section-label">01 — ABOUT</div><div class="section-content"><h2>Engineering perspective.<br><em>Practical outcomes.</em></h2><div class="about-grid"><p class="lead" id="aboutText"></p><div class="principles"><div><b>01</b><span>Engineering-led thinking</span></div><div><b>02</b><span>Evidence-based decisions</span></div><div><b>03</b><span>Open geospatial knowledge</span></div></div></div></div></section>
+<section class="section work-section" id="work"><div class="section-label">02 — PROFESSIONAL</div><div class="section-content"><div class="section-heading"><div><h2>Areas of <em>work.</em></h2><p>Selected disciplines and project themes. Replace these starter descriptions with your verified experience.</p></div></div><div class="work-grid">
+<article class="work-card"><span class="work-num">01 / CIVIL</span><div class="work-icon">⌁</div><h3>Hydropower & civil works</h3><p>Project planning, civil works coordination, contract documentation, drawings and site-related engineering.</p><span class="tag">Infrastructure</span></article>
+<article class="work-card"><span class="work-num">02 / GEO</span><div class="work-icon">◎</div><h3>GIS & geospatial analysis</h3><p>Spatial data preparation, mapping, coordinate systems, terrain analysis and geospatial visualization.</p><span class="tag">Spatial data</span></article>
+<article class="work-card"><span class="work-num">03 / WATER</span><div class="work-icon">≈</div><h3>Hydrology & modelling</h3><p>Catchment analysis, hydrological assessment, SWAT workflows and climate-related water studies.</p><span class="tag">Water resources</span></article>
+</div></div></section>
+<section class="gis-section" id="gis"><div class="gis-intro"><div class="section-label light">03 — INTERACTIVE GIS</div><div><h2>Nepal hydropower <em>explorer.</em></h2><p>Explore the captured project dataset, filter by status and capacity, inspect available attributes and download source data.</p></div><div class="gis-stat"><strong id="projectCount">—</strong><span>PROJECT RECORDS</span></div></div>
+<div class="map-shell"><aside class="map-sidebar"><div class="sidebar-top"><div><span class="sidebar-eyebrow">MAP LAYERS & SEARCH</span><h3>Explore projects</h3></div><button id="resetMap" class="icon-btn" title="Reset filters">↺</button></div>
+<label class="searchbox">⌕ <input id="search" type="search" placeholder="Search project, river, promoter..."></label>
+<div class="filter-block"><label for="statusFilter">Project status</label><select id="statusFilter"><option value="">All statuses</option></select></div>
+<div class="filter-block"><label for="capacityFilter">Minimum capacity <b id="capacityValue">0 MW</b></label><input id="capacityFilter" type="range" min="0" max="1000" step="5" value="0"></div>
+<div class="filter-block"><label>Reference layers</label><div class="layer-toggle"><label><input type="checkbox" id="districtsToggle"> District boundaries</label><label><input type="checkbox" id="provincesToggle"> Province boundaries</label><label><input type="checkbox" id="protectedToggle"> Protected areas</label></div></div>
+<div class="results-head"><b>Matching projects</b><span id="resultCount">Loading…</span></div><div id="projectList" class="project-list"><div class="loading">Loading GIS data…</div></div>
+<div class="data-download"><span>DATA DOWNLOADS</span><a href="data/HydroMap_Nepal_Project_Attributes.csv" download>↓ Project attributes (CSV)</a><a href="data/HydroMap_Nepal.kml" download>↓ Complete KML export</a><a href="data/HydroMap_Nepal.kmz" download>↓ Complete KMZ export</a></div>
+</aside><div class="map-main"><div class="map-toolbar"><span><i class="live-dot">●</i> NEPAL · PROJECT MAP</span><button id="fitNepal">⌖ Fit Nepal</button></div><div id="map" aria-label="Interactive Nepal hydropower map"></div><div class="map-disclaimer">Project rectangles represent source coordinate extents, not surveyed or legal project boundaries. See data notes.</div></div></div></section>
+<section class="section resources-section" id="notes"><div class="section-label">04 — KNOWLEDGE</div><div class="section-content"><div class="section-heading"><div><h2>Notes & <em>resources.</em></h2><p>A starting library for sharing technical knowledge. Add your own articles, reports and downloadable resources here.</p></div></div><div class="resource-grid"><a class="resource-card" href="https://qgis.org/" target="_blank" rel="noopener"><span>GIS / OPEN SOURCE</span><h3>QGIS documentation</h3><p>Open-source desktop GIS for spatial data preparation and analysis.</p><b>Explore ↗</b></a><a class="resource-card" href="https://leafletjs.com/" target="_blank" rel="noopener"><span>WEB MAPPING</span><h3>Leaflet</h3><p>Lightweight open-source JavaScript library for interactive maps.</p><b>Explore ↗</b></a><a class="resource-card" href="https://www.doed.gov.np/" target="_blank" rel="noopener"><span>NEPAL / HYDROPOWER</span><h3>Department of Electricity Development</h3><p>Official government information and resources for hydropower development.</p><b>Explore ↗</b></a></div></div></section>
+<section class="contact-section" id="contact"><div class="section-label light">05 — CONTACT</div><div><h2>Let's connect on<br><em>engineering & ideas.</em></h2><p>For professional discussions, collaboration and technical exchange.</p><a class="btn light-btn" id="emailLink" href="mailto:your.email@example.com">Get in touch ↗</a></div><div class="contact-side"><span id="contactName">Your Name</span><span id="contactLocation">Nepal</span><div class="socials" id="socialLinks"></div></div></section>
+</main>
+<footer><span>© <span id="year"></span> <span id="footerName">Your Name</span></span><span>Built with open-source tools · Hosted on Cloudflare Pages</span><a href="#home">Back to top ↑</a></footer>
+<script src="config.js"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script><script src="app.js"></script>
+</body></html>
