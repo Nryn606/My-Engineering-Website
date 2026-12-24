@@ -3,7 +3,7 @@ window.SITE_CONFIG = {
   name: "Narayan Shrestha",
   initials: "NS",
   role: "Civil Engineer | Hydropower",
-  tagline: "Engineering insight, Project experience.",
+  tagline: "Engineering insight and Project experience.",
   location: "Nepal",
   email: "nrynshrestha606@gmail.com",
   phone: "9849781681",
