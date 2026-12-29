@@ -13,7 +13,9 @@ if(!window.L){$('projectList').innerHTML='<p class="loading">Map library could n
 const map=L.map('map',{preferCanvas:true,scrollWheelZoom:true}).setView([28.3,84.1],6);
 const street=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
 const satellite=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery &copy; Esri'});
-L.control.layers({'Street view':street,'Satellite view':satellite},null,{collapsed:false}).addTo(map);
+const tile=(u,a)=>L.tileLayer(u,{maxZoom:17,attribution:a}),osm='&copy; OpenStreetMap contributors';
+window.gisMap=map;L.control.scale({imperial:false}).addTo(map);
+L.control.layers({'Street':street,'Satellite':satellite,'Topographic':tile('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',osm+', SRTM | OpenTopoMap (CC-BY-SA)'),'Light':tile('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',osm+' &copy; CARTO'),'Dark':tile('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',osm+' &copy; CARTO')},null,{collapsed:true}).addTo(map);
 const projectLayer=L.geoJSON(null,{style:f=>({color:colorFor(f.properties.category),weight:1,fillColor:colorFor(f.properties.category),fillOpacity:.25}),onEachFeature:(f,l)=>l.on('click',()=>showProject(f.properties))});
 let all=[],filtered=[],districtLayer,provinceLayer,protectedLayer;
 function colorFor(c){return ({operation:'#159a78',construction:'#e49b35',survey:'#3978b8',construction_application:'#b477d0',survey_application:'#7294bd',cancel:'#d65b5b',goun_study:'#8b9aa5',goun_studied:'#c0a04d'})[String(c||'').toLowerCase()]||'#328b9b'}
@@ -41,6 +43,7 @@ renderList();projectLayer.addTo(map);
 ['search','statusFilter','capacityFilter'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',()=>{$('capacityValue').textContent=$('capacityFilter').value+' MW';renderList()}));
 $('resetMap').addEventListener('click',()=>{$('search').value='';$('statusFilter').value='';$('capacityFilter').value=0;$('capacityValue').textContent='0 MW';renderList();map.setView([28.3,84.1],6)});
 $('fitNepal').addEventListener('click',()=>map.fitBounds([[26.3,80.0],[30.5,88.3]]));
+window.loadKml=t=>toGeoJSON.kml(new DOMParser().parseFromString(t,'text/xml'));
 const get=async f=>{for(const u of [f,f.replace(/^data\//,'')]){const r=await fetch(u);if(r.ok&&!(r.headers.get('content-type')||'').includes('text/html'))return r;}throw Error('missing '+f)};
 async function loadLayer(file){
   const r=await get(file),ext=file.split('.').pop().toLowerCase();
@@ -57,7 +60,7 @@ async function loadLayer(file){
     if(!box.checked){if(layer)map.removeLayer(layer);return;}
     try{
       if(!layer){box.disabled=true;const d=await loadLayer(cfgL.file);
-        layer=L.geoJSON(d,{style:{color:cfgL.color,weight:2,fillOpacity:.08},pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:5,color:cfgL.color}),onEachFeature:(f,l)=>{if(f.properties&&f.properties.name)l.bindPopup(safe(f.properties.name))}});}
+        layer=L.geoJSON(d,{style:{color:cfgL.color,weight:2,fillOpacity:.08},pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:5,color:cfgL.color}),onEachFeature:(f,l)=>{if(f.properties&&f.properties.name)l.on('click',e=>{if(!window.measuring)L.popup().setLatLng(e.latlng).setContent(safe(f.properties.name)).openOn(map)})}});}
       if(box.checked){layer.addTo(map);const b=layer.getBounds();if(b.isValid())map.fitBounds(b);}
     }catch(e){console.error(e);box.checked=false;label.append(' (file not available)');}
     box.disabled=false;

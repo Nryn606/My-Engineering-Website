@@ -30,3 +30,26 @@ html{scroll-padding-top:76px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 .cards.list{grid-template-columns:1fr}
 .hero{overflow:hidden}
+
+/* Redesign */
+.hero{background:repeating-radial-gradient(ellipse at 85% 20%,transparent 0 34px,#22d3ee1c 35px 36px),var(--navy)}
+.hero .secondary{color:#fff}#theme,.tools button,.copy{font:inherit;padding:6px 10px;border:1px solid var(--teal);background:transparent;color:inherit;cursor:pointer}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px;font-size:12px}.tools .on{background:var(--teal);color:#fff}
+.timeline{border-left:3px solid var(--teal);padding-left:18px;margin-bottom:20px;max-width:900px}details{margin:10px 0;line-height:1.6}summary{cursor:pointer;font-weight:700}
+.card ul{padding-left:18px;line-height:1.6}.card .btn{margin:4px 6px 0 0;border:1px solid var(--line)}.cv{width:100%;height:75vh;border:0}.find{padding:10px;width:min(360px,100%);margin:0 0 12px;display:block}.feat{margin-right:14px;text-decoration:underline}[hidden]{display:none!important}
+.leaflet-container,.attrs{color:#102a43}.topbar nav{gap:18px}
+[data-theme=dark]{--ink:#e6eef5;--paper:#081726;--line:#1e3a55;--muted:#9db2c5;color-scheme:dark}
+[data-theme=dark] :is(.topbar,.topbar nav.open,.card,.map-shell,.map-disclaimer,.chips button,.icon-btn,.map-toolbar button,.filter-block select,#viewer){background:#0e2439;color:var(--ink);border-color:var(--line)}
+[data-theme=dark] .block.alt{background:#0b1e31}[data-theme=dark] .primary{background:#0a8f8a;color:#fff}[data-theme=dark] :is(.card p,.layer-toggle,.project-item small){color:var(--muted)}[data-theme=dark] .project-item:hover{background:#17354f}
+@media(max-width:1100px) and (min-width:651px){.topbar nav{gap:10px;font-size:11px}#brandName{display:none}}
+
+/* Premium layer */
+:root{--teal:#0891b2}[data-theme=dark]{--paper:#050f1c}
+.hero{background:repeating-radial-gradient(ellipse at 85% 20%,transparent 0 34px,#22d3ee1c 35px 36px),linear-gradient(#67e8f90d 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,#67e8f90d 1px,transparent 1px) 0 0/48px 48px,linear-gradient(135deg,#050f1c,#0b2a4a)}
+.card{border-radius:14px;box-shadow:0 8px 24px #020c1b1f}h2,h3{font-family:Manrope}.card h3{margin:8px 0}
+.thumb{height:110px;margin-bottom:12px;border-radius:8px;display:grid;place-items:center;color:#cffafe;font:800 30px Manrope;background:repeating-radial-gradient(circle at 20% 110%,#0b2a4a 0 14px,#155e75 15px 16px)}.t1{filter:hue-rotate(30deg)}.t2{filter:hue-rotate(-30deg)}.card img{max-width:100%}
+.card .btn{cursor:pointer;border-radius:8px}#detail{max-width:min(560px,92vw);border:1px solid var(--teal);border-radius:14px;padding:24px;background:var(--paper);color:var(--ink)}dialog::backdrop{background:#020617cc}
+.map-shell.wide{grid-template-columns:1fr}.wide .map-sidebar{display:none}#place{padding:6px;min-width:220px}select.find{width:auto}
+footer{flex-wrap:wrap}footer a{margin-right:8px}.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:2000;background:#fff;color:#000;padding:8px}:focus-visible{outline:3px solid #22d3ee;outline-offset:2px}
+@media print{.printmap>:not(main),.printmap main>:not(#gis),.printmap .gis-intro,.printmap .map-sidebar,.printmap .tools{display:none!important}.printmap .map-shell{display:block}}
+[data-theme=dark] .topbar nav a:not(.current){color:#cbdbe8}.hero [href="#gis"],.hero [href="#resources"]{display:none}

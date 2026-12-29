@@ -11,4 +11,4 @@
 | Each game or tool | projects/name/index.html | HTML with its own files |
 
 Names are case sensitive. After adding resources or projects, list them in content.js.
-Text, About slides and map layers are also edited in content.js. Colors are in theme.css.
+Text, the About Me profile and map layers are also edited in content.js. Colors are in theme.css.

@@ -9,27 +9,20 @@ const mark=()=>{let id='home';document.querySelectorAll('main section[id]').forE
   links.forEach(a=>a.classList.toggle('current',a.hash==='#'+id))};
 addEventListener('scroll',mark,{passive:true});mark();
 
-/* About slider: swipe, arrows or dots */
-const slides=$('slides');let i=0;
-C.about.forEach((s,n)=>{slides.append(el('article',{},el('h3',{textContent:s.title}),el('p',{textContent:s.text})));
-  $('dots').append(el('button',{ariaLabel:s.title,onclick:()=>go(n)}))});
-const go=n=>slides.scrollTo({left:((n+C.about.length)%C.about.length)*slides.clientWidth,behavior:'smooth'});
-const dots=()=>{i=Math.round(slides.scrollLeft/slides.clientWidth)||0;[...$('dots').children].forEach((d,n)=>d.classList.toggle('on',n===i))};
-slides.addEventListener('scroll',dots,{passive:true});dots();
-$('prev').onclick=()=>go(i-1);$('next').onclick=()=>go(i+1);
-fetch(C.cv,{method:'HEAD'}).then(r=>{if(r.ok&&(r.headers.get('content-type')||'').includes('pdf'))
-  $('cvActions').append(el('a',{className:'btn primary',href:C.cv,target:'_blank',textContent:'View my CV'}),el('a',{className:'btn secondary',href:C.cv,download:'',textContent:'Download CV'}))});
-
-/* Filterable card lists */
-function cards(items,list,filter,make,empty){
-  const draw=type=>{const shown=items.filter(x=>!type||x.type===type);
-    $(list).replaceChildren(...(shown.length?shown.map((x,n)=>{const c=make(x);c.style.animationDelay=n*70+'ms';return c}):[el('p',{textContent:empty})]))};
-  const types=[...new Set(items.map(x=>x.type))];
-  if(types.length)['',...types].forEach(t=>$(filter).append(el('button',{textContent:t||'All',onclick:e=>{[...$(filter).children].forEach(b=>b.classList.remove('on'));e.target.classList.add('on');draw(t)}})));
-  draw('');
-}
-cards(C.resources,'resList','resFilter',r=>el('a',{className:'card',href:r.file,download:''},el('small',{textContent:r.type}),el('h3',{textContent:r.title}),el('p',{textContent:r.text||''}),el('b',{textContent:'Download'})),'Resources are being added.');
-cards(C.projects,'projList','projFilter',p=>el('button',{className:'card',onclick:()=>{$('viewerTitle').textContent=p.title;$('viewerFrame').src=p.path;$('viewerNew').href=p.path;$('viewer').showModal();$('viewerFrame').onload=()=>$('viewerFrame').focus()}},el('small',{textContent:p.type}),el('h3',{textContent:p.title}),el('p',{textContent:p.text||''}),el('b',{textContent:'Open'})),'Projects are being added.');
+const show=(title,src)=>{$('viewerTitle').textContent=title;$('viewerFrame').src=src;$('viewerNew').href=src;$('viewer').showModal()};
+const btn=(textContent,onclick,c='secondary')=>el('button',{className:'btn '+c,textContent,onclick});
+const thumb=(text,n)=>el('div',{className:'thumb t'+n%3,textContent:text,ariaHidden:'true'});
+const detail=el('dialog',{id:'detail'});document.body.append(detail);
+const explore=p=>/^https?:/.test(p.path)?window.open(p.path,'_blank','noopener'):show(p.title,p.path);
+const project=(p,n)=>el('article',{className:'card'},thumb(p.title.split(' ').map(w=>w[0]).join(''),n),el('small',{textContent:p.type+' | '+(p.status||'Upcoming')}),el('h3',{textContent:p.title}),el('p',{textContent:p.text||''}),el('small',{textContent:p.tech||''}),el('br'),...(p.path?[btn('Explore',()=>explore(p),'primary')]:[]),btn('Details',()=>{detail.replaceChildren(el('h2',{textContent:p.title}),el('p',{textContent:p.details||p.text||''}),el('p',{textContent:'Category: '+p.type}),el('p',{textContent:'Built with: '+(p.tech||'Not listed')}),el('p',{textContent:'Status: '+(p.status||'Upcoming')}),btn('Close',()=>detail.close()));detail.showModal()}));
+const ext=r=>r.file.split('.').pop().toUpperCase();
+const resource=(r,n)=>el('article',{className:'card'},r.cover?el('img',{src:r.cover,alt:'',loading:'lazy'}):thumb(ext(r),n),el('small',{textContent:[r.type,ext(r),r.size].filter(Boolean).join(' | ')}),el('h3',{textContent:r.title}),el('p',{textContent:r.text||''}),...(ext(r)==='PDF'?[btn('View',()=>show(r.title,'viewer.html?f='+encodeURIComponent(r.file)),'primary')]:[]),el('a',{className:'btn secondary',href:r.file,download:'',textContent:'Download'}));
+function library(items,cats,key,make){let cat='';const q=$(key+'Search'),ft=$(key+'Type');
+const draw=()=>{const s=items.filter(x=>(!cat||x.type===cat)&&(!ft||!ft.value||ext(x)===ft.value)&&JSON.stringify(x).toLowerCase().includes(q.value.trim().toLowerCase()));$(key+'List').replaceChildren(...(s.length?s.map(make):[el('p',{textContent:'Nothing here yet. Try another category or search.'})]))};
+['',...new Set([...cats,...items.map(x=>x.type)])].forEach(c=>{const b=el('button',{textContent:c||'All',className:c?'':'on',onclick:()=>{cat=c;[...$(key+'Filter').children].forEach(x=>x.classList.toggle('on',x===b));draw()}});$(key+'Filter').append(b)});
+if(ft){[...new Set(items.map(ext))].forEach(v=>ft.add(new Option(v)));ft.onchange=draw}q.oninput=draw;draw()}
+library(C.projects,C.projectCategories,'proj',project);library(C.resources,C.resourceCategories,'res',resource);
+$('featured').append(...C.projects.slice(0,3).map(project));
 $('viewToggle').onclick=e=>{e.target.textContent=$('projList').classList.toggle('list')?'Grid view':'List view'};
 $('viewerClose').onclick=()=>$('viewer').close();
 $('viewer').addEventListener('close',()=>$('viewerFrame').src='about:blank');
