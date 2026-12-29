@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>House Design Studio</title>
+<style>
+:root{--ink:#123b5c;--line:#c3d2de;--paper:#eef3f6;--mark:#b4531f}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,Segoe UI,sans-serif;background:var(--paper);color:#172a38}
+header{background:var(--ink);color:#fff;padding:14px 20px;display:flex;gap:16px;flex-wrap:wrap;align-items:center}h1{font-size:20px;margin:0 auto 0 0}
+nav button{background:none;border:0;color:#cfe0ee;border-bottom:3px solid transparent}nav button.on{color:#fff;border-color:#f0a35e}
+main{max-width:1100px;margin:auto;padding:18px}section{display:none}section.on{display:block}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}label{font-weight:600;font-size:13px;display:block}
+input,select,textarea{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:4px;background:#fff}textarea{min-height:110px}
+button{font:inherit;padding:8px 14px;border:1px solid var(--ink);border-radius:4px;background:#fff;color:var(--ink);cursor:pointer}button.p{background:var(--ink);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}.row select{width:auto}
+.sheet{background:#fff;border:1px solid var(--line);margin:14px 0;padding:8px;overflow:auto}.sheet svg{width:100%;min-width:560px;height:auto}
+table{border-collapse:collapse;width:100%;background:#fff}td,th{border:1px solid var(--line);padding:5px 9px;text-align:left}
+.note{color:#526777;font-size:13px}.warn{color:var(--mark);font-weight:600}pre{white-space:pre-wrap;background:#fff;padding:12px;border:1px solid var(--line)}
+img{max-width:100%;display:block;margin:12px 0}
+@media print{header,.row,#t0,#t2,#t3,#t4{display:none!important}#t1{display:block}.sheet{break-inside:avoid;border:0}.sheet svg{min-width:0}}
+</style></head><body>
+<header><h1>House Design Studio</h1><nav id="nav"></nav></header>
+<main>
+<section id="t0"><h2>Site and requirements</h2><div class="g" id="f"></div>
+<div class="row"><button class="p" onclick="show(1)">Draw my house</button><button onclick="exportJ()">Save project file</button><label style="width:auto">Open project <input type="file" accept=".json" onchange="importJ(this)"></label></div></section>
+
+<section id="t1"><div class="row"><label>Layout</label><select id="opt" onchange="draw()"><option value="0">A: stair left</option><option value="1">B: stair right</option><option value="2">C: living at rear</option><option value="ai">AI-designed plan</option></select>
+<button onclick="print()">Print / save PDF</button><button onclick="dl()">Download drawings (SVG)</button></div><div id="warn" class="warn"></div><div id="dw"></div>
+<p class="note">Concept drawings only. A licensed architect or engineer must check structure, bylaws and setbacks before construction.</p></section>
+
+<section id="t2"><h2>Site data from the internet (no key)</h2>
+<div class="row"><button onclick="climate()">Get climate for my location</button><span id="links"></span></div><pre id="cl">Not fetched yet.</pre>
+<h2>AI architect</h2>
+<div class="g"><label>Free web chat or API<select id="prov" onchange="prov_()"><option value="copy">Web chat, no key (copy and paste)</option><option value="gem">Gemini API (free key)</option><option value="or">OpenRouter API (free models)</option><option value="oa">Other OpenAI-compatible (e.g. DeepSeek)</option></select></label>
+<label class="k">API key<input id="key" type="password"></label><label class="k">Model<input id="model" list="ml"><datalist id="ml"></datalist></label><label class="oa">Endpoint URL<input id="url" value="https://api.deepseek.com/chat/completions"></label></div>
+<p class="note" id="ph"></p>
+<label>Your question<textarea id="q">Search current sources for local building bylaws, setbacks and material costs for my location, cite links, then suggest a better floor plan.</textarea></label>
+<div class="row"><label id="gsl" style="width:auto"><input type="checkbox" id="gs" style="width:auto"> Google Search grounding (usually needs a paid plan)</label></div>
+<div class="row"><button class="p" id="ask" onclick="ask()">Ask AI</button><span id="chats"><button onclick="openChat('https://gemini.google.com/app')">Copy + open Gemini</button> <button onclick="openChat('https://chatgpt.com/')">ChatGPT</button> <button onclick="openChat('https://claude.ai/new')">Claude</button> <button onclick="openChat('https://chat.deepseek.com/')">DeepSeek</button></span></div>
+<label>AI reply (paste it here when using web chat)<textarea id="ans"></textarea></label>
+<div class="row"><button class="p" onclick="applyAI()">Draw the AI's floor plan</button><span id="am" class="warn"></span></div></section>
+
+<section id="t3"><h2>3D and interior renders</h2>
+<div class="g"><label>View<select id="view" onchange="rp()"></select></label><label>Image tool<select id="ip"><option value="horde">AI Horde (free, no sign-up, can be slow)</option><option value="poll">Pollinations (free key)</option></select></label><label>Pollinations key<input id="pk" type="password" placeholder="from enter.pollinations.ai"></label></div>
+<label>Render prompt<textarea id="rpt"></textarea></label>
+<div class="row"><button class="p" id="rb" onclick="render()">Generate image</button><button onclick="png()">Download reference drawing (PNG)</button><button onclick="copy($('rpt').value+' Follow the attached drawing exactly: same storeys, openings and proportions.');window.open('https://gemini.google.com/app')">Copy + open Gemini images</button><button onclick="copy($('rpt').value);window.open('https://chatgpt.com/')">ChatGPT images</button></div>
+<p class="note">For a render that matches your drawings, download the PNG and attach it in Gemini or ChatGPT with the copied prompt. The other two tools work from text only.</p><div id="rs" class="note"></div><div id="imgs"></div></section>
+<section id="t4"><h2>Design review (rules checked inside this app)</h2><div id="rv"></div>
+<h2>Requirement matrix</h2><div id="rm"></div>
+<h2>Connect the architect engine (skill)</h2>
+<p class="note">The architectural-concept-design skill is a Python engine, so it cannot run inside one HTML file. This page converts your design into the skill's design.json and brief.md, then connects to the engine in either of two ways.</p>
+<div class="row"><button class="p" onclick="save(new Blob([JSON.stringify(model(),null,1)]),'design.json')">1. Download design.json</button><button onclick="save(new Blob([briefMd()]),'brief.md')">Download brief.md</button><button onclick="copy(SK());$('er').textContent='Prompt copied. Open Claude with the skill, attach design.json and brief.md, then paste.'">2a. Copy prompt for Claude with the skill</button></div>
+<div class="row"><button onclick="save(new Blob([BRIDGE]),'bridge.py')">2b. Download bridge.py</button><label style="width:auto">Engine address <input id="eu" value="http://127.0.0.1:8765" style="width:230px"></label><button onclick="eng('check')">Check design</button><button class="p" onclick="eng('build')">Build drawings + 3D</button></div>
+<p class="note">Local route: run <code>pip install ezdxf PyMuPDF Pillow</code>, then <code>python bridge.py "path/to/architectural-concept-design"</code> and keep it open. Build writes DXF, PDF, the 3D model and the area schedule to the folder shown below.</p>
+<label>Paste a check --json or report.json result from the engine<textarea id="pr" style="min-height:70px"></textarea></label><div class="row"><button onclick="$('er').textContent=fmtF($('pr').value)">Show findings</button></div><pre id="er">No engine output yet.</pre></section>
+</main>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const FIELDS=[['unit','Units',['ft','m']],['pw','Plot width (road side)',30],['pl','Plot depth',45],['road','Road is on the',['South','North','East','West']],['sf','Front setback',5],['sb','Rear setback',3],['ss','Side setback (each)',0],['fl','Storeys',['2','1','3','4']],['bed','Bedrooms',3],['park','Parking',['Car','None']],['use','Ground floor',['Home','Rental']],['style','Style',['Modern','Neo-classic','Traditional brick','Minimalist','Tropical']],['loc','Location',''],['budget','Budget',''],['notes','Other needs',''],['q_kit','Kitchen (engine decision)',['Semi-open (recommended)','Closed','Open plan']],['q_stair','Stair (engine decision)',['U-shaped (recommended)','Straight']],['q_bath','Bathrooms (engine decision)',['One per bedroom + common (recommended)','Common only']]];
+let P={},AI=null,CL='',floors=[],W,D,MID,cnt,OPS=[];
+$('f').innerHTML=FIELDS.map(([k,l,v])=>`<label>${l}${Array.isArray(v)?`<select id="${k}">${v.map(o=>`<option>${o}</option>`).join('')}</select>`:`<input id="${k}" type="${typeof v=='number'?'number':'text'}" min="0" step="any" value="${v}">`}</label>`).join('');
+let lastUnit='ft';
+$('f').onchange=e=>{if(e.target.id=='unit'&&e.target.value!=lastUnit){const k=e.target.value=='m'?.3048:1/.3048;['pw','pl','sf','sb','ss'].forEach(i=>$(i).value=+($(i).value*k).toFixed(2));lastUnit=e.target.value}AI=null;read();store()};
+function read(){FIELDS.forEach(([k])=>P[k]=$(k).value)}
+function store(){try{localStorage.hds=JSON.stringify(P)}catch(e){}}
+function load(o){FIELDS.forEach(([k])=>{if(o[k]!=null)$(k).value=o[k]});lastUnit=$('unit').value;read()}
+const ft=k=>(+P[k]||0)/(P.unit=='m'?.3048:1);
+const fm=v=>{if(P.unit=='m')return (v*.3048).toFixed(2)+' m';const i=Math.round(v*12);return `${i/12|0}'-${i%12}"`};
+const area=a=>P.unit=='m'?(a*.0929).toFixed(1)+' m²':Math.round(a)+' sq ft';
+
+/* layout */
+function plan(opt){
+ W=ft('pw')-2*ft('ss');D=ft('pl')-ft('sf')-ft('sb');MID=Math.min(11.4,Math.max(11,D*.3));
+ const n=+P.fl,rent=P.use=='Rental'&&n>1,own=n-(rent?1:0),beds=Math.max(1,+P.bed||1);
+ const q=['Living','Kitchen & dining','Master bedroom'];for(let i=2;i<=beds;i++)q.push('Bedroom '+i);
+ const ex=['Dining','Study / puja','Store','Family lounge','Guest room','Utility'];
+ const need=q.length+(P.park=='Car'&&!rent?1:0),per=Math.min(W>=28?6:4,Math.max(4,Math.ceil(need/own)));
+ const out=[],bk=(D-MID)/2,fr=D-MID-bk,sw=7,bw=5.5;
+ for(let f=0;f<n;f++){
+  let L=rent&&!f?['Rental room','Rental kitchen','Rental room 2']:[];
+  if(!f&&P.park=='Car')L.unshift('Parking');
+  while(L.length<(rent&&!f?4:per))L.push(rent&&!f?'Shop':q.shift()||ex.shift()||'Room');
+  const sc=s=>s=='Parking'?0:s=='Living'?1:/Kitchen/.test(s)?3:2;L.sort((a,b)=>sc(a)-sc(b));
+  const nf=Math.floor(L.length/2);let front=L.slice(0,nf),back=L.slice(nf);
+  if(opt==2){const p=front.filter(x=>x=='Parking'),r=front.filter(x=>x!='Parking'),m=back.splice(0,r.length);front=p.concat(m);back=r.concat(back)}
+  const R=[],band=(a,y,h)=>{const ws=a.length==3?[sw+3.5,W-sw-bw-7,bw+3.5]:[sw+(W-sw-bw)/2,(W-sw-bw)/2+bw];let x=0;a.forEach((nm,i)=>{R.push({n:nm,x,y,w:ws[i],h});x+=ws[i]})};
+  band(back,0,bk);band(front,bk+MID,fr);
+  R.push({n:'Stair',x:0,y:bk,w:sw,h:MID},{n:'Lobby',x:sw,y:bk,w:W-sw-bw,h:MID},{n:'Toilet',x:W-bw,y:bk,w:bw,h:MID});
+  if(opt==1)R.forEach(r=>r.x=W-r.x-r.w);
+  out.push(R);
+ }
+ $('warn').textContent=(W<20||D<26?'This footprint is very tight. Reduce setbacks or check plot size. ':'')+(q.length?'Not drawn (add a storey): '+q.join(', '):'');
+ return out;
+}
+
+/* svg */
+const S=16,M=80,INK='#123b5c';
+const rc=(x,y,w,h,f='none',s=INK,sw=1,e='')=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" fill="${f}" stroke="${s}" stroke-width="${sw}" ${e}/>`;
+const ln=(a,b,c,d,w=1,col=INK,e='')=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${col}" stroke-width="${w}" ${e}/>`;
+const tx=(x,y,t,s=11,a='middle',e='')=>`<text x="${x}" y="${y}" font-family="Arial" font-size="${s}" text-anchor="${a}" fill="${INK}" ${e}>${esc(t)}</text>`;
+function dim(x1,y1,x2,y2){const v=x1==x2,len=Math.hypot(x2-x1,y2-y1)/S,mx=(x1+x2)/2,my=(y1+y2)/2;return ln(x1,y1,x2,y2,.7)+[[x1,y1],[x2,y2]].map(([x,y])=>ln(x-4,y+4,x+4,y-4,1.4)).join('')+tx(v?mx-5:mx,v?my:my-4,fm(len),10,'middle',v?`transform="rotate(-90 ${mx-5} ${my})"`:'')}
+function sheet(t,w,h,body){return `<div class="sheet"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h+52}" width="${w}" height="${h+52}" data-t="${esc(t)}">${rc(0,0,w,h+52,'#fff')}${body}${ln(0,h,w,h,1.5)}${tx(12,h+22,t.toUpperCase(),15,'start','font-weight="bold"')}${tx(12,h+41,`${P.style} residence · ${P.loc||'site'} · ${new Date().toLocaleDateString()} · concept, not for construction`,10,'start')}${tx(w-12,h+41,'Drawn to proportion; read dimensions',10,'end')}</svg></div>`}
+const north=(x,y)=>`<g transform="translate(${x} ${y}) rotate(${{South:0,North:180,East:90,West:-90}[P.road]})"><circle r="18" fill="none" stroke="${INK}"/><path d="M0 -17L7 9L0 4L-7 9Z" fill="${INK}"/></g>`+tx(x,y+32,'North arrow',9);
+
+function furn(r,x,y,w,h){const g='#8aa0b2',b=(a,c,d,e)=>rc(x+a*S,y+c*S,d*S,e*S,'none',g),fw=w/S,fh=h/S;
+ if(/bed|guest|rental room/i.test(r.n)&&fw>7&&fh>8)return b(.4,.4,5,6.5)+b(.8,.7,1.8,1.2)+b(3,.7,1.8,1.2)+b(.4,fh-2.2,Math.min(5,fw-1),1.8);
+ if(/living|lounge/i.test(r.n)&&fw>8)return b(.5,.5,7,2.5)+b(.5,3.5,2.5,3)+b(4,4,3,2);
+ if(/kitchen/i.test(r.n))return b(0,0,fw,2)+b(0,2,2,fh-2)+`<circle cx="${x+2*S}" cy="${y+S}" r="9" fill="none" stroke="${g}"/><circle cx="${x+3.4*S}" cy="${y+S}" r="9" fill="none" stroke="${g}"/>`;
+ if(/dining/i.test(r.n))return b(fw/2-2.5,fh/2-1.5,5,3);
+ if(/toilet|bath/i.test(r.n))return b(.6,.3,1.8,.8)+`<ellipse cx="${x+1.5*S}" cy="${y+2*S}" rx="10" ry="14" fill="none" stroke="${g}"/>`+b(fw-2,fh-1.6,1.6,1.2);
+ if(/parking/i.test(r.n))return b(fw/2-3,fh/2-6.5,6,Math.min(13,fh-1))+tx(x+w/2,y+h-12,'Car',10);
+ if(/stair/i.test(r.n)){let s=ln(x+w/2,y+3*S,x+w/2,y+h,1.5);for(let i=0;i<8;i++){const Y=y+3*S+i*.83*S;if(Y<y+h)s+=ln(x,Y,x+w,Y,.7,g)}return s+ln(x+w/4,y+h-6,x+w/4,y+2*S,1)+tx(x+w/4,y+2*S-3,'UP ▲',9)}
+ return ''}
+
+function touch(a,b){const e=.05;for(const [y,dir] of [[a.y,1],[a.y+a.h,-1]])if(Math.abs(y-(dir>0?b.y+b.h:b.y))<e){const p=Math.max(a.x,b.x),q=Math.min(a.x+a.w,b.x+b.w);if(q-p>=3)return{v:0,at:y,p,q,dir}}
+ for(const [x,dir] of [[a.x,1],[a.x+a.w,-1]])if(Math.abs(x-(dir>0?b.x+b.w:b.x))<e){const p=Math.max(a.y,b.y),q=Math.min(a.y+a.h,b.y+b.h);if(q-p>=3)return{v:1,at:x,p,q,dir}}}
+
+function floorPlan(R,f){
+ const X=v=>M+v*S,Y=v=>M+v*S,E=.75,I=.19;let s=rc(X(0),Y(0),W*S,D*S,INK),d='',o='';const O=[];OPS.push(O);const hasL=R.some(x=>x.n=='Living');
+ R.forEach(r=>{const l=r.x<.05?E:I,t=r.y<.05?E:I,ri=r.x+r.w>W-.05?E:I,bt=r.y+r.h>D-.05?(/parking/i.test(r.n)?0:E):I;
+  const x=X(r.x+l),y=Y(r.y+t),w=(r.w-l-ri)*S,h=(r.h-t-bt)*S;
+  s+=rc(x,y,w,h,'#fff','none')+furn(r,x,y,w,h);
+  o+=tx(x+w/2,y+h/2,r.n,11,'middle','font-weight="bold" paint-order="stroke" style="stroke:#fff;stroke-width:3"')+tx(x+w/2,y+h/2+13,`${fm(r.w-l-ri)} × ${fm(r.h-t-bt)}`,9);
+ });
+ /* windows */
+ R.forEach(r=>{if(/parking|lobby|passage/i.test(r.n))return;
+  [[r.y<.05,0,0],[r.y+r.h>D-.05,0,D-E],[r.x<.05&&ft('ss')>0,1,0],[r.x+r.w>W-.05&&ft('ss')>0,1,W-E]].forEach(([on,v,at])=>{if(!on)return;
+   const bath=/toilet|bath/i.test(r.n),len=v?r.h:r.w,a0=v?r.y:r.x;let wd=bath?2:Math.min(5,len*.45),a=a0+(len-wd)/2;
+   if(!f&&(r.n=='Living'||(r.n=='Rental room'&&!hasL))&&at==D-E&&!v){d+=door({v:0,at:D-E/2,p:r.x+.9,q:r.x+4.9,dir:-1},3.5,E);cnt.D1++;O.push({k:'d',v:0,at:D,a:r.x+.9,wd:3.5,dir:-1,r:r.n,main:1});a=r.x+5.2;wd=Math.min(5,r.w-6);if(wd<2)return}
+   bath?cnt.V++:cnt.W1++;O.push({k:'w',v,at,a,wd,r:r.n});
+   const bx=v?X(at):X(a),by=v?Y(a):Y(at),ww=(v?E:wd)*S,hh=(v?wd:E)*S;
+   d+=rc(bx,by,ww,hh,'#fff')+(v?ln(bx+ww/2,by,bx+ww/2,by+hh):ln(bx,by+hh/2,bx+ww,by+hh/2))+tx(bx+ww/2+(v?14:0),by+(v?hh/2:-3),bath?'V':'W1',8)})});
+ /* internal doors: lobby first, then living */
+ const hubs=R.filter(r=>/lobby|passage|hall|corridor|foyer/i.test(r.n)).concat(R.filter(r=>/living|lounge/i.test(r.n)),R.filter(r=>!/parking|toilet|bath|stair/i.test(r.n)));
+ const done=new Set();
+ R.forEach(r=>{if(/parking/i.test(r.n)||r===hubs[0])return;for(const h of hubs){if(h===r||done.has(R.indexOf(h)+':'+R.indexOf(r)))continue;const e=touch(r,h);if(!e)continue;done.add(R.indexOf(r)+':'+R.indexOf(h));
+   const bath=/toilet|bath/i.test(r.n),wd=bath?2.5:3;
+   if(/stair/i.test(r.n)){const a=e.q-3.3;O.push({k:'o',v:e.v,at:e.at,a,wd:3,r:r.n});d+=e.v?rc(X(e.at)-4,Y(a),8,3*S,'#fff','none'):rc(X(a),Y(e.at)-4,3*S,8,'#fff','none')}
+   else{d+=door({...e,p:e.p+.4},wd,I*2);O.push({k:'d',v:e.v,at:e.at,a:e.p+.4,wd,dir:e.dir,r:r.n});bath?cnt.D3++:cnt.D2++}break}});
+ function door(e,wd,th){const a=e.p,L=wd*S,t=th*S+2;
+  if(e.v){const x=X(e.at),y=Y(a),k=x+e.dir*L;return rc(x-t/2,y,t,L,'#fff','none')+ln(x,y,k,y,2)+`<path d="M${k} ${y}A${L} ${L} 0 0 ${e.dir>0?1:0} ${x} ${y+L}" fill="none" stroke="${INK}" stroke-width=".7"/>`}
+  const x=X(a),y=Y(e.at),k=y+e.dir*L;return rc(x,y-t/2,L,t,'#fff','none')+ln(x,y,x,k,2)+`<path d="M${x} ${k}A${L} ${L} 0 0 ${e.dir>0?0:1} ${x+L} ${y}" fill="none" stroke="${INK}" stroke-width=".7"/>`}
+ const chain=(edge,y)=>R.filter(r=>Math.abs((edge?r.y+r.h:r.y)-edge)<.1).map(r=>dim(X(r.x),y,X(r.x+r.w),y)).join('');
+ const ys=[...new Set(R.filter(r=>r.x<.1).flatMap(r=>[r.y,r.y+r.h]))].sort((a,b)=>a-b);
+ let dm=chain(0,M-20)+chain(D,Y(D)+22)+dim(X(0),M-45,X(W),M-45)+dim(M-48,Y(0),M-48,Y(D));
+ ys.slice(1).forEach((v,i)=>dm+=dim(M-22,Y(ys[i]),M-22,Y(v)));
+ const sx=X(R.find(r=>/stair/i.test(r.n))?.x??0)+2.5*S;
+ const sec=ln(sx,M-62,sx,Y(D)+40,1,'#b4531f','stroke-dasharray="12 4 2 4"')+tx(sx+9,M-56,'A',12)+tx(sx+9,Y(D)+40,'A',12);
+ return sheet(['Ground','First','Second','Third'][f]+' floor plan',W*S+M+100,D*S+M+80,s+d+o+dm+sec+north(W*S+M+50,M+20)+tx(X(W/2),Y(D)+52,'▲ Entrance / road side',11))}
+
+function sitePlan(){const pw=ft('pw'),pl=ft('pl'),k=10,x=M,y=50,sf=ft('sf'),sb=ft('sb'),ss=ft('ss');
+ return sheet('Site plan',pw*k+M+100,pl*k+150,rc(x,y,pw*k,pl*k,'#eef6e9',INK,1.5,'stroke-dasharray="10 4"')+rc(x+ss*k,y+sb*k,W*k,D*k,'#d5dee6',INK,2.5)+tx(x+pw*k/2,y+(sb+D/2)*k,'Building '+area(W*D),12)+rc(x,y+pl*k+28,pw*k,30,'#ddd','none')+tx(x+pw*k/2,y+pl*k+48,'Road ('+P.road+')',12)+tx(x+pw*k/2,y+(pl-sf/2)*k+4,'Front setback '+fm(sf),9)+tx(x+pw*k/2,y+sb*k/2+4,'Rear setback '+fm(sb),9)+dim(x,y-14,x+pw*k,y-14).replace(/>[^<]*<\/text>/,'>'+fm(pw)+'</text>')+tx(x-12,y+pl*k/2,fm(pl),10,'middle',`transform="rotate(-90 ${x-12} ${y+pl*k/2})"`)+north(x+pw*k+45,y+25))}
+
+const H=10,PL=1.5;
+function elevation(){const n=floors.length,g=(n*H+PL+9)*S,X=v=>M+v*S,Z=z=>g-z*S,top=PL+n*H,brick=/brick/.test(P.style);let s=rc(X(0),Z(top),W*S,(top)*S,brick?'#d9a58c':'#f4f1ea',INK,2);
+ if(brick)for(let z=.5;z<top;z+=.5)s+=ln(X(0),Z(z),X(W),Z(z),.4,'#a86a50');
+ floors.forEach((R,f)=>{const b=PL+f*H;R.filter(r=>r.y+r.h>D-.05).forEach(r=>{let a=r.x+(r.w-Math.min(5,r.w*.45))/2,w=Math.min(5,r.w*.45);
+   if(/parking/i.test(r.n)){s+=rc(X(r.x+.7),Z(b+8),(r.w-1.4)*S,8*S,'#3d4f5e');return}
+   if(r.n=='Living'){s+=rc(X(r.x+.9),Z(b+7),3.5*S,7*S,'#8b5e3c');a=r.x+5.2;w=Math.min(5,r.w-6);if(f)s+=rc(X(r.x),Z(b+3),r.w*S,3*S,'none',INK,2)}
+   if(w>=2)s+=rc(X(a),Z(b+7),w*S,4*S,'#bfdcec',INK,2)+ln(X(a+w/2),Z(b+7),X(a+w/2),Z(b+3))+rc(X(a-.4),Z(b+7.5),(w+.8)*S,.4*S,'#fff')});
+  s+=rc(X(-.4),Z(b+H),(W+.8)*S,.45*S,P.style=='Neo-classic'?'#fff':'#9fb0bd')});
+ s+=/Traditional|Tropical/.test(P.style)?`<path d="M${X(-1.5)} ${Z(top)}L${X(W/2)} ${Z(top+6)}L${X(W+1.5)} ${Z(top)}Z" fill="#8e3b2f" stroke="${INK}"/>`:rc(X(0),Z(top+3),W*S,3*S,'#e8edf1',INK,1.5);
+ for(let i=0;i<=n;i++){const z=PL+i*H;s+=ln(X(W),Z(z),X(W)+50,Z(z),.7,INK,'stroke-dasharray="4 3"')+tx(X(W)+52,Z(z)-3,'+'+fm(z),10,'start')}
+ s+=ln(M-40,g,X(W)+80,g,3)+tx(M-40,g+14,'Ground level',10,'start')+dim(X(0),g+30,X(W),g+30)+dim(M-30,Z(top),M-30,Z(0));
+ return sheet('Front elevation',W*S+M+130,g+45,s)}
+function section(){const n=floors.length,top=PL+n*H,g=(top+5)*S,X=v=>M+v*S,Z=z=>g-z*S,bk=(D-MID)/2;let s='';
+ [0,bk,bk+MID,D-.75].forEach(v=>s+=rc(X(v),Z(top),.75*S,(top+4)*S,INK)+rc(X(v-.9),Z(-3.2),2.55*S,.8*S,'#8aa0b2'));
+ for(let i=0;i<=n;i++){const z=PL+i*H;s+=rc(X(0),Z(z),D*S,.42*S,'#566f83')+tx(X(D)+12,Z(z)+4,(i<n?'Floor '+i:'Roof')+' +'+fm(z),10,'start')}
+ for(let i=0;i<n;i++){const b=PL+i*H;let p=`M${X(bk+MID)} ${Z(b)}`;for(let k=1;k<=9;k++)p+=`V${Z(b+k*H/18)}H${X(bk+MID-k*.85)}`;p+=`H${X(bk+.75)}`;for(let k=10;k<=18;k++)p+=`V${Z(b+k*H/18)}H${X(bk+2+(k-9)*.85)}`;s+=`<path d="${p}" fill="none" stroke="${INK}" stroke-width="2"/>`+tx(X(bk/2),Z(b+5),'Clear '+fm(H-.42),10)}
+ s+=rc(X(0),Z(top+3),.4*S,3*S,INK)+rc(X(D-.4),Z(top+3),.4*S,3*S,INK)+ln(M-30,g,X(D)+30,g,2.5)+tx(M,Z(-4)+16,'Indicative footing: size by structural engineer',10,'start')+dim(X(0),Z(-4.6),X(D),Z(-4.6));
+ return sheet('Section A-A',D*S+M+130,g+100,s)}
+
+function draw(){read();OPS=[];cnt={D1:0,D2:0,D3:0,W1:0,V:0};
+ if($('opt').value=='ai'&&AI){plan(0);floors=AI;$('warn').textContent=''}else{if($('opt').value=='ai'){$('opt').value=0}floors=plan(+$('opt').value)}
+ if(!(W>=16&&D>=22&&W<200&&D<200)){$('dw').innerHTML='';$('warn').textContent='Buildable size must be at least '+fm(16)+' × '+fm(22)+'. Check plot size and setbacks.';return}
+ const plans=floors.map(floorPlan).join(''),built=W*D*floors.length,pa=ft('pw')*ft('pl');
+ const row=a=>'<tr>'+a.map(c=>`<td>${c}</td>`).join('')+'</tr>';
+ $('dw').innerHTML=sitePlan()+plans+elevation()+section()+'<h3>Area statement</h3><table>'+row(['Plot',area(pa)])+row(['Ground coverage',area(W*D)+' ('+Math.round(W*D/pa*100)+'%)'])+row(['Total built-up',area(built)])+row(['Floor area ratio',(built/pa).toFixed(2)])+'</table><h3>Door and window schedule</h3><table><tr><th>Mark</th><th>Type</th><th>Size (w × h)</th><th>Qty</th></tr>'+[['D1','Main door',3.5,7],['D2','Room door',3,7],['D3','Toilet door',2.5,7],['W1','Window (max width)',5,4],['V','Ventilator',2,2]].map(([m,t,w,h])=>row([m,t,fm(w)+' × '+fm(h),cnt[m]])).join('')+'</table>';
+}
+
+/* internet + AI */
+async function getJ(u,o){const r=await fetch(u,o),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error?.message||j.message||'HTTP '+r.status);return j}
+async function climate(){read();if(!P.loc)return $('cl').textContent='Type a town or city in Location on the first tab.';$('cl').textContent='Fetching…';
+ try{const g=(await getJ('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(P.loc.split(',')[0]))).results?.[0];if(!g)throw Error('Place not found');
+  const y=new Date().getFullYear()-1,d=(await getJ(`https://archive-api.open-meteo.com/v1/archive?latitude=${g.latitude}&longitude=${g.longitude}&start_date=${y}-01-01&end_date=${y}-12-31&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto`)).daily;
+  const rain=Math.round(d.precipitation_sum.reduce((a,b)=>a+b,0)),hi=Math.max(...d.temperature_2m_max),lo=Math.min(...d.temperature_2m_min);
+  CL=`${g.name}, ${g.country}: elevation ${g.elevation} m. ${y}: high ${hi}°C, low ${lo}°C, rain about ${rain} mm.\n`+(rain>1200?'Heavy rain: good drainage, chajja over windows, waterproofed roof.\n':'')+(lo<5?'Cold winters: large windows toward the '+(g.latitude>0?'south':'north')+', insulate roof.\n':'')+(hi>33?'Hot season: cross ventilation, shade west windows.':'');
+  $('cl').textContent=CL+'\nData: Open-Meteo'}catch(e){$('cl').textContent='Could not fetch: '+e.message}}
+function prompt_(){read();plan(0);return `You are an architect. Use web search if you have it and cite links; say so if you cannot.\nQuestion: ${$('q').value}\nBrief (lengths in ${P.unit}): ${JSON.stringify(P)}\n${CL}\nBuildable rectangle: ${W.toFixed(1)} ft wide x ${D.toFixed(1)} ft deep, road at the bottom (max y). Storeys: ${P.fl}.\nAfter your advice, end with one \`\`\`json block: {"floors":[[["Living",x,y,w,h],["Lobby",x,y,w,h],["Stair",x,y,w,h]]]} with one array per storey, in feet, origin at rear left. Rooms must tile the rectangle exactly with no gaps or overlaps, every room touching the Lobby or Living, stair in the same place on each storey.`}
+function copy(t){navigator.clipboard?.writeText(t).catch(()=>{});const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}
+function openChat(u){copy(prompt_());$('am').textContent='Prompt copied. Paste it in the chat, then paste the reply below.';window.open(u)}
+const keys=()=>{try{return JSON.parse(localStorage.hdsk||'{}')}catch(e){return{}}};
+function prov_(){const p=$('prov').value;document.querySelectorAll('.k').forEach(e=>e.hidden=p=='copy');document.querySelector('.oa').hidden=p!='oa';$('gsl').hidden=p!='gem';$('ask').hidden=p=='copy';$('chats').hidden=p!='copy';
+ $('key').value=keys()[p]||'';$('model').value={gem:'gemini-3.8-flash',or:'openrouter/free',oa:'deepseek-chat'}[p]||'';$('ml').innerHTML='';
+ $('ph').innerHTML={copy:'Works with the free web versions. Turn on web search in the chat if it has a switch.',gem:'Free key: <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com/apikey</a>',or:'Free key: <a href="https://openrouter.ai/keys" target="_blank">openrouter.ai/keys</a>',oa:'DeepSeek API is paid and may block browser requests. For free DeepSeek, use the web chat option.'}[p];
+ if(p=='or')getJ('https://openrouter.ai/api/v1/models').then(j=>$('ml').innerHTML=j.data.filter(m=>m.id.endsWith(':free')).map(m=>`<option value="${esc(m.id)}">`).join('')).catch(()=>{})}
+async function ask(){const p=$('prov').value,k=$('key').value.trim(),m=$('model').value.trim();if(!k)return $('am').textContent='Paste your API key first.';
+ try{localStorage.hdsk=JSON.stringify({...keys(),[p]:k})}catch(e){}
+ $('ask').disabled=true;$('am').textContent='Thinking…';const text=prompt_(),H_={'Content-Type':'application/json'};
+ try{let out,note='';
+  if(p=='gem'){const call=s=>getJ(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`,{method:'POST',headers:{...H_,'x-goog-api-key':k},body:JSON.stringify({contents:[{parts:[{text}]}],...(s?{tools:[{google_search:{}}]}:{})})});
+   let j;try{j=await call($('gs').checked)}catch(e){if(!$('gs').checked)throw e;j=await call(false);note='Search grounding was refused, so this reply has no live search.'}
+   const c=j.candidates?.[0];out=(c?.content?.parts||[]).map(x=>x.text||'').join('')+(c?.groundingMetadata?.groundingChunks||[]).map(x=>'\n'+x.web?.uri).join('')}
+  else{const j=await getJ(p=='or'?'https://openrouter.ai/api/v1/chat/completions':$('url').value,{method:'POST',headers:{...H_,Authorization:'Bearer '+k},body:JSON.stringify({model:m,messages:[{role:'user',content:text}]})});out=j.choices?.[0]?.message?.content}
+  $('ans').value=out||'Empty reply. Try another model.';$('am').textContent=note}
+ catch(e){$('am').textContent='Request failed: '+e.message}$('ask').disabled=false}
+function applyAI(){try{const t=$('ans').value,m=[...t.matchAll(/```(?:json)?\s*([\s\S]*?)```/g)].pop(),j=JSON.parse(m?m[1]:t.slice(t.indexOf('{'),t.lastIndexOf('}')+1));
+  read();plan(0);const F=j.floors.slice(0,4).map(f=>f.map(([n,x,y,w,h])=>({n:String(n),x:+x,y:+y,w:+w,h:+h})));
+  F.forEach((f,i)=>f.forEach((a,k)=>{if(!(a.x>=0&&a.y>=0&&a.w>=3&&a.h>=3&&a.x+a.w<=W+.2&&a.y+a.h<=D+.2))throw Error(`${a.n} on floor ${i} is outside the footprint`);f.slice(k+1).forEach(b=>{if(Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x)>.2&&Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)>.2)throw Error(`${a.n} overlaps ${b.n}`)})}));
+  if(!F.length)throw Error('no floors');AI=F;$('opt').value='ai';$('am').textContent='';show(1)}
+ catch(e){$('am').textContent='Could not use that plan: '+e.message+'. Ask the AI to correct its JSON.'}}
+
+/* renders */
+function rp(){const v=$('view').value,base=`${P.style} style, ${P.fl}-storey house${P.loc?' in '+P.loc:''}`;
+ $('rpt').value=v=='ext'?`Photorealistic 3D architectural exterior render, ${base}, front width ${fm(W)}, ${P.park=='Car'?'ground floor car parking, ':''}eye-level corner view, daylight, landscaping.`:v=='cut'?`Isometric 3D cutaway floor plan render, ${base}, rooms: ${floors[0]?.map(r=>r.n).join(', ')}, furnished, soft light.`:`Photorealistic interior render of the ${v} (${(()=>{const r=floors.flat().find(r=>r.n==v);return r?fm(r.w)+' x '+fm(r.h):''})()}), ${P.style} style, coordinated wall paint, furniture and lighting, wide angle.`}
+async function render(){const b=$('rb'),say=t=>$('rs').textContent=t,add=u=>{const i=new Image();i.onload=()=>say('Done. Right-click or long-press the image to save it.');i.onerror=()=>say('Image did not load. Check the key or try the other tool.');i.src=u;$('imgs').prepend(i)};
+ const prompt=$('rpt').value;
+ if($('ip').value=='poll'){const k=$('pk').value.trim();if(!k)return say('Paste a free Pollinations key first, or choose AI Horde.');say('Generating…');return add(`https://gen.pollinations.ai/image/${encodeURIComponent(prompt)}?model=flux&width=1024&height=768&seed=${Math.random()*1e6|0}&key=${encodeURIComponent(k)}`)}
+ b.disabled=true;say('Joining the free queue…');const A='https://aihorde.net/api/v2/generate/';
+ try{const j=await getJ(A+'async',{method:'POST',headers:{'Content-Type':'application/json',apikey:'0000000000'},body:JSON.stringify({prompt,params:{width:576,height:448,steps:20,n:1},nsfw:false,censor_nsfw:true,r2:true})});
+  for(let i=0;i<150;i++){await new Promise(r=>setTimeout(r,4000));const c=await getJ(A+'check/'+j.id);if(c.faulted||c.is_possible===false)throw Error('No worker can take this job now');if(c.done){add((await getJ(A+'status/'+j.id)).generations[0].img);b.disabled=false;return}say(`Queue position ${c.queue_position}, about ${c.wait_time} s left`)}
+  throw Error('Timed out')}catch(e){say('Render failed: '+e.message)}b.disabled=false}
+function save(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}
+const svgs=()=>[...document.querySelectorAll('#dw svg')];
+const xml=e=>new XMLSerializer().serializeToString(e);
+function dl(){svgs().forEach(e=>save(new Blob([xml(e)],{type:'image/svg+xml'}),e.dataset.t.replace(/ /g,'_')+'.svg'))}
+function png(){const t=$('view').value=='ext'?'Front elevation':'Ground floor plan',e=svgs().find(s=>s.dataset.t==t),i=new Image();if(!e)return;
+ i.onload=()=>{const c=document.createElement('canvas');c.width=i.width*2;c.height=i.height*2;c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(b=>save(b,'reference.png'))};i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml(e))}
+function exportJ(){read();save(new Blob([JSON.stringify({P,AI})],{type:'application/json'}),'house_project.json')}
+function importJ(el){el.files[0]?.text().then(t=>{const j=JSON.parse(t);load(j.P);AI=j.AI;store();show(1)}).catch(()=>alert('That is not a project file.'))}
+function show(i){read();store();if(i)draw();
+ if(i==2)$('links').innerHTML=[['Plan ideas','https://www.google.com/search?tbm=isch&q='],['Pinterest','https://www.pinterest.com/search/pins/?q='],['Local bylaws','https://www.google.com/search?q=building+bylaws+setback+']].map(([n,u],k)=>`<a target="_blank" href="${u+encodeURIComponent(k==2?P.loc:`${P.bed} bedroom ${P.pw}x${P.pl} ${P.style} house plan`)}">${n}</a>`).join(' · ');
+ if(i==3){$('view').innerHTML='<option value="ext">Exterior</option><option value="cut">3D cutaway plan</option>'+[...new Set(floors.flat().map(r=>r.n))].filter(n=>!/stair|lobby|parking/i.test(n)).map(n=>`<option value="${esc(n)}">Interior: ${esc(n)}</option>`).join('');rp()}
+ if(i==4)arch();document.querySelectorAll('section').forEach((s,k)=>s.classList.toggle('on',k==i));[...$('nav').children].forEach((b,k)=>b.classList.toggle('on',k==i))}
+$('nav').innerHTML=['1. Brief','2. Drawings','3. Research and AI','4. Renders','5. Architect and engine'].map((t,i)=>`<button onclick="show(${i})">${t}</button>`).join('');
+/* architect review + skill bridge */
+const m5=v=>+(Math.round(v*.3048/.05)*.05).toFixed(2),f2=v=>+v.toFixed(2),LV=['Ground','First','Second','Third'];
+const useOf=n=>/kitchen/i.test(n)?'kitchen':/living|lounge|family/i.test(n)?'living':/bed|guest|rental room/i.test(n)?'bedroom':/dining/i.test(n)?'dining':/study|puja/i.test(n)?'study':/toilet|bath/i.test(n)?'wc':/lobby/i.test(n)?'hall':/parking/i.test(n)?'garage':/store|shop|utility/i.test(n)?'storage':'other';
+function model(){draw();const Wm=m5(W),Dm=m5(D),T=.25,ss=m5(ft('ss')),sf=m5(ft('sf')),sb=m5(ft('sb')),Hm=3.05,top=floors.length-1,Y=v=>f2(Dm-m5(v));
+ const iv=a=>{a.sort((p,q)=>p[0]-q[0]);const o=[];a.forEach(([x,y])=>{const l=o[o.length-1];if(l&&x<=l[1]+.01)l[1]=Math.max(l[1],y);else o.push([x,y])});return o};
+ const levels=floors.map((R,f)=>{const vs={},hs={},walls=[],rooms=[],stairs=[],op=[];let ent;
+  R.forEach(r=>{[r.x,r.x+r.w].forEach(x=>{if(x>.05&&x<W-.05)(vs[m5(x)]=vs[m5(x)]||[]).push([Y(r.y+r.h),Y(r.y)])});[r.y,r.y+r.h].forEach(y=>{if(y>.05&&y<D-.05)(hs[Y(y)]=hs[Y(y)]||[]).push([m5(r.x),m5(r.x+r.w)])})});
+  for(const k in vs)iv(vs[k]).forEach(([a,b])=>{a=Math.max(a,T);b=Math.min(b,Dm-T);if(b>a)walls.push([f2(k-.05),f2(a),f2(+k+.05),f2(b)])});
+  for(const k in hs)iv(hs[k]).forEach(([a,b])=>{a=Math.max(a,T);b=Math.min(b,Wm-T);if(b>a)walls.push([f2(a),f2(k-.05),f2(b),f2(+k+.05)])});
+  R.forEach(r=>{const x0=r.x<.05?T:f2(m5(r.x)+.05),x1=r.x+r.w>W-.05?f2(Wm-T):f2(m5(r.x+r.w)-.05),y0=r.y+r.h>D-.05?T:f2(Y(r.y+r.h)+.05),y1=r.y<.05?f2(Dm-T):f2(Y(r.y)-.05),rect=[x0,y0,x1,y1],st=/stair/i.test(r.n),pk=/parking/i.test(r.n);
+   if(st&&f<top)stairs.push({rect,type:'u',up:'N',turn:'right'});
+   else rooms.push({name:st?'Stair void store':r.n,rect,use:st?'storage':useOf(r.n),label_at:[f2((x0+x1)/2),f2((y0+y1)/2)],...(pk?{access:'outside'}:{})});
+   if(pk&&f==0)op.push({type:'sliding',at:[f2(x0+.3),0,f2(x1-.3),T]})});
+  (OPS[f]||[]).forEach(o=>{const bath=/toilet|bath/i.test(o.r),w=o.k=='d'?(o.main?.9:bath?.7:.8):o.k=='o'?1:Math.min(m5(o.wd),2.4),h=o.v==0;let at;
+   if(h){const x0=f2(Math.max(m5(o.a),T+.2)),x1=f2(Math.min(x0+w,Wm-T-.2)),y=o.at<1?[f2(Dm-T),Dm]:o.at>D-1?[0,T]:[f2(Y(o.at)-.05),f2(Y(o.at)+.05)];at=[x0,y[0],x1,y[1]]}
+   else{const t=f2(Math.min(Y(o.a),Dm-T-.2)),x=o.at<1?[0,T]:o.at>W-1?[f2(Wm-T),Wm]:[f2(m5(o.at)-.05),f2(m5(o.at)+.05)];at=[x[0],f2(t-w),x[1],t]}
+   if(o.k=='d'){op.push({type:'door',at,hinge:h?'W':'N',opens:h?(o.dir>0?'S':'N'):(o.dir>0?'E':'W')});if(o.main)ent=[f2((at[0]+at[2])/2),f2(T+.6)]}
+   else if(o.k=='o')op.push({type:'opening',at});else op.push({type:'window',at,sill:bath?1.5:.9,head:2.2})});
+  return{id:f?'F'+f:'G',name:LV[f]+' floor',elevation:f2(f*Hm),height:Hm,footprint:[[0,0,Wm,Dm]],...(ent?{entrance:ent}:{}),walls,openings:op,rooms,stairs,furniture:[]}});
+ return{schema_version:1,project:{title:P.style+' house',subtitle:P.loc||'Concept study',author:'House Design Studio'},site:{boundary:[[f2(-ss-.02),f2(-sf-.02)],[f2(Wm+ss+.02),f2(-sf-.02)],[f2(Wm+ss+.02),f2(Dm+sb+.02)],[f2(-ss-.02),f2(Dm+sb+.02)]],street_side:'S',setbacks:[sf?f2(sf-.01):null,ss?f2(ss-.01):null,sb?f2(sb-.01):null,ss?f2(ss-.01):null],north_deg:{South:0,North:180,East:90,West:270}[P.road]},building:{exterior_wall:T,facade:/brick/i.test(P.style)?'brick':'render',roof:/Traditional|Tropical/.test(P.style)?{type:'gable',ridge:'x',pitch:30,overhang:.5}:{type:'flat',parapet:.5}},levels}}
+function review(){const o=[];floors.forEach((R,f)=>{R.forEach(r=>{const a=(r.w-.8)*(r.h-.8)*.0929,u=useOf(r.n);
+  if(u=='bedroom'&&a<7)o.push(['warn',`${LV[f]}: ${r.n} is ${a.toFixed(1)} m², below 7 m²`]);
+  if(/living|kitchen|bedroom|study/.test(u)){const g=(OPS[f]||[]).filter(x=>x.k=='w'&&x.r==r.n).reduce((t,x)=>t+x.wd*4,0)*.0929;if(g<.125*a)o.push([g?'warn':'error',`${LV[f]}: ${r.n} glazing is ${Math.round(g/a*100)}% of floor area, target 12.5%${g?'':' (no window; open a side or rear wall)'}`])}
+  if(!/parking|lobby|stair/i.test(r.n)&&!R.some(h=>h!==r&&!/parking|toilet|bath/i.test(h.n)&&touch(r,h)))o.push(['error',`${LV[f]}: ${r.n} has no neighbour to put a door to`])})});
+ const ri=3.05/18,pa=ft('pw')*ft('pl'),b=W*D*floors.length;o.push(['info',`Stair: 18 risers of ${Math.round(ri*1000)} mm, 2R+G = ${(2*ri+.29).toFixed(2)} m (comfort range 0.60 to 0.65)`],['info',`Coverage ${Math.round(W*D/pa*100)}%, floor area ratio ${(b/pa).toFixed(2)}. Compare with your local bylaws.`]);if(o.length==2)o.unshift(['info','No room, daylight or access problems found by the in-app rules.']);return o}
+const matrix=()=>[['Plot',`${P.pw} × ${P.pl} ${P.unit}, road on ${P.road}`,'brief','fixed'],['Setbacks',`front ${P.sf}, rear ${P.sb}, sides ${P.ss} ${P.unit}`,'brief','default until local bylaws are confirmed'],['Storeys',P.fl,'brief','fixed'],['Bedrooms',P.bed,'brief','fixed'],['Parking',P.park,'brief','fixed'],['Ground floor',P.use,'brief','fixed'],['Style',P.style,'brief','preference'],['Kitchen',P.q_kit,'decision','answered'],['Stair',P.q_stair,'decision','answered'],['Bathrooms',P.q_bath,'decision','answered'],['Notes',P.notes||'none','brief','open']];
+const briefMd=()=>`# Brief\n\n| Item | Requirement | Source | Status |\n|---|---|---|---|\n${matrix().map(r=>'| '+r.join(' | ')+' |').join('\n')}\n\n${CL?'Climate: '+CL+'\n':''}Budget: ${P.budget||'not given'}\nLocation: ${P.loc||'not given'}\n`;
+const SK=()=>'Use the architectural-concept-design skill. Start from the attached design.json (a starter model from my House Design Studio app: metres, plan north up, no furniture yet) and brief.md. Run check, fix every error and review the warnings, add furniture, then build --renders. Keep my room layout, setbacks and storeys. Give me the drawing set, the 3D model, the area schedule, your assumptions and the open issues. Ask me before changing anything about the site.';
+function arch(){$('rv').innerHTML='<table>'+review().map(([l,t])=>`<tr><td class="${l=='info'?'':'warn'}" style="width:70px">${l}</td><td>${esc(t)}</td></tr>`).join('')+'</table>';
+ $('rm').innerHTML='<table><tr><th>Item</th><th>Requirement</th><th>Source</th><th>Status</th></tr>'+matrix().map(r=>'<tr>'+r.map(c=>`<td>${esc(c)}</td>`).join('')+'</tr>').join('')+'</table>'}
+function fmtF(t){try{const j=JSON.parse(t),l=j.findings||j.check?.findings||(Array.isArray(j)?j:null);if(l)return l.length?l.map(f=>[f.severity||f.level||'',f.rule||f.code||'',f.message||f.msg||JSON.stringify(f)].join(' · ')).join('\n'):'No findings.'}catch(e){}return t}
+async function eng(mode){const u=$('eu').value.replace(/\/$/,'');$('er').textContent='Running '+mode+'…';
+ try{const j=await getJ(u+'/'+mode,{method:'POST',body:JSON.stringify(model())});$('er').textContent=(j.ok?'Engine finished.':'Engine reported errors.')+(mode=='build'?'\nFiles: the output folder inside '+j.dir:'')+'\n\n'+fmtF(j.out)+(j.err?'\n'+j.err:'')}
+ catch(e){$('er').textContent='Cannot reach the engine at '+u+'. Start bridge.py first. ('+e.message+')'}}
+const BRIDGE=String.raw`# Local bridge between House Design Studio and the architectural-concept-design skill.
+# Usage: python bridge.py "path/to/architectural-concept-design"
+import json,os,subprocess,sys,tempfile
+from http.server import BaseHTTPRequestHandler,HTTPServer
+SKILL=sys.argv[1]
+class H(BaseHTTPRequestHandler):
+    def _send(s,code,body=b''):
+        s.send_response(code)
+        for k,v in {'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Content-Type':'application/json'}.items():s.send_header(k,v)
+        s.end_headers();s.wfile.write(body)
+    def do_OPTIONS(s):s._send(204)
+    def do_POST(s):
+        d=json.loads(s.rfile.read(int(s.headers['Content-Length'])))
+        mode='build' if s.path=='/build' else 'check'
+        t=tempfile.mkdtemp();f=os.path.join(t,'design.json')
+        open(f,'w').write(json.dumps(d))
+        cmd=[sys.executable,os.path.join(SKILL,'scripts','concept.py'),mode,f]+(['--json'] if mode=='check' else ['--renders'])
+        r=subprocess.run(cmd,capture_output=True,text=True)
+        s._send(200,json.dumps({'ok':r.returncode==0,'out':r.stdout,'err':r.stderr,'dir':t}).encode())
+print('Engine bridge on http://127.0.0.1:8765');HTTPServer(('127.0.0.1',8765),H).serve_forever()
+`;
+try{load(JSON.parse(localStorage.hds))}catch(e){}
+prov_();show(0);
+</script></body></html>
