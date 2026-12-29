@@ -16,7 +16,7 @@ window.SITE_CONTENT = {
     "text": "SHPP/GTZ, by Pushpa Chitrakar, 2010. Excel."
   }
 ],
-  // Example: { title: "My game", type: "Games & Interactive", text: "Short description", path: "projects/my-game/index.html" }
+  // Example: { title: "My game", type: "Games", text: "Short description", path: "projects/my-game/index.html" }
   projects: [
   {
     "title": "Nepal Coordinate Converter",
