@@ -1,29 +1,83 @@
 (() => {
-const C=window.SITE_CONTENT,$=id=>document.getElementById(id);
-const el=(tag,props={},...kids)=>{const n=Object.assign(document.createElement(tag),props);n.append(...kids);return n};
-
-/* Highlight the current section in the menu */
-const links=[...document.querySelectorAll('#nav a')];
-const mark=()=>{let id='home';document.querySelectorAll('main section[id]').forEach(s=>{if(s.getBoundingClientRect().top<innerHeight*.4)id=s.id});
-  if(innerHeight+scrollY>=document.body.scrollHeight-5)id='contact';
-  links.forEach(a=>a.classList.toggle('current',a.hash==='#'+id))};
-addEventListener('scroll',mark,{passive:true});mark();
-
-const show=(title,src)=>{$('viewerTitle').textContent=title;$('viewerFrame').src=src;$('viewerNew').href=src;$('viewer').showModal()};
-const btn=(textContent,onclick,c='secondary')=>el('button',{className:'btn '+c,textContent,onclick});
-const thumb=(text,n)=>el('div',{className:'thumb t'+n%3,textContent:text,ariaHidden:'true'});
-const detail=el('dialog',{id:'detail'});document.body.append(detail);
-const explore=p=>/^https?:/.test(p.path)?window.open(p.path,'_blank','noopener'):show(p.title,p.path);
-const project=(p,n)=>el('article',{className:'card'},thumb(p.title.split(' ').map(w=>w[0]).join(''),n),el('small',{textContent:p.type+' | '+(p.status||'Upcoming')}),el('h3',{textContent:p.title}),el('p',{textContent:p.text||''}),el('small',{textContent:p.tech||''}),el('br'),...(p.path?[btn('Explore',()=>explore(p),'primary')]:[]),btn('Details',()=>{detail.replaceChildren(el('h2',{textContent:p.title}),el('p',{textContent:p.details||p.text||''}),el('p',{textContent:'Category: '+p.type}),el('p',{textContent:'Built with: '+(p.tech||'Not listed')}),el('p',{textContent:'Status: '+(p.status||'Upcoming')}),btn('Close',()=>detail.close()));detail.showModal()}));
-const ext=r=>r.file.split('.').pop().toUpperCase();
-const resource=(r,n)=>el('article',{className:'card'},r.cover?el('img',{src:r.cover,alt:'',loading:'lazy'}):thumb(ext(r),n),el('small',{textContent:[r.type,ext(r),r.size].filter(Boolean).join(' | ')}),el('h3',{textContent:r.title}),el('p',{textContent:r.text||''}),...(ext(r)==='PDF'?[btn('View',()=>show(r.title,'viewer.html?f='+encodeURIComponent(r.file)),'primary')]:[]),el('a',{className:'btn secondary',href:r.file,download:'',textContent:'Download'}));
-function library(items,cats,key,make){let cat='';const q=$(key+'Search'),ft=$(key+'Type');
-const draw=()=>{const s=items.filter(x=>(!cat||x.type===cat)&&(!ft||!ft.value||ext(x)===ft.value)&&JSON.stringify(x).toLowerCase().includes(q.value.trim().toLowerCase()));$(key+'List').replaceChildren(...(s.length?s.map(make):[el('p',{textContent:'Nothing here yet. Try another category or search.'})]))};
-['',...new Set([...cats,...items.map(x=>x.type)])].forEach(c=>{const b=el('button',{textContent:c||'All',className:c?'':'on',onclick:()=>{cat=c;[...$(key+'Filter').children].forEach(x=>x.classList.toggle('on',x===b));draw()}});$(key+'Filter').append(b)});
-if(ft){[...new Set(items.map(ext))].forEach(v=>ft.add(new Option(v)));ft.onchange=draw}q.oninput=draw;draw()}
-library(C.projects,C.projectCategories,'proj',project);library(C.resources,C.resourceCategories,'res',resource);
-$('featured').append(...C.projects.slice(0,3).map(project));
-$('viewToggle').onclick=e=>{e.target.textContent=$('projList').classList.toggle('list')?'Grid view':'List view'};
-$('viewerClose').onclick=()=>$('viewer').close();
-$('viewer').addEventListener('close',()=>$('viewerFrame').src='about:blank');
+  const C=window.SITE_CONTENT||{},$=id=>document.getElementById(id);
+  const el=(tag,props={},...kids)=>{const n=document.createElement(tag);Object.assign(n,props);n.append(...kids);return n};
+  const links=[...document.querySelectorAll('#nav a')];
+  const mark=()=>{
+    let id='home';
+    document.querySelectorAll('main section[id]').forEach(s=>{if(s.getBoundingClientRect().top<innerHeight*.42)id=s.id});
+    if(innerHeight+scrollY>=document.body.scrollHeight-5)id='contact';
+    links.forEach(a=>a.classList.toggle('current',a.hash==='#'+id));
+  };
+  addEventListener('scroll',mark,{passive:true});addEventListener('resize',mark);mark();
+  const show=(title,src)=>{
+    $('viewerTitle').textContent=title;$('viewerFrame').src=src;$('viewerNew').href=src;
+    if(typeof $('viewer').showModal==='function')$('viewer').showModal();else window.open(src,'_blank','noopener');
+  };
+  const btn=(textContent,onclick,c='secondary')=>el('button',{className:'btn '+c,type:'button',textContent,onclick});
+  const thumb=(text,n)=>el('div',{className:'thumb t'+n%3,textContent,ariaHidden:'true'});
+  const detail=el('dialog',{id:'detail'});document.body.append(detail);
+  const explore=p=>/^https?:\/\//i.test(p.path)?window.open(p.path,'_blank','noopener'):show(p.title,p.path);
+  const project=(p,n)=>{
+    const card=el('article',{className:'card'});
+    card.append(thumb((p.title||'Project').split(/\s+/).map(w=>w[0]).join('').slice(0,4),n),
+      el('small',{textContent:(p.type||'Project')+'  /  '+(p.status||'In progress')}),
+      el('h3',{textContent:p.title||'Untitled project'}),
+      el('p',{textContent:p.text||''}),
+      el('small',{textContent:p.tech||''}));
+    if(p.path)card.append(btn('Explore project ↗',()=>explore(p),'primary'));
+    card.append(btn('Project details',()=>{
+      detail.replaceChildren(el('p',{className:'overline',textContent:'PROJECT DETAILS'}),
+        el('h2',{textContent:p.title||'Project'}),
+        el('p',{textContent:p.details||p.text||'No additional description provided.'}),
+        el('p',{textContent:'Category: '+(p.type||'Not specified')}),
+        el('p',{textContent:'Technology: '+(p.tech||'Not specified')}),
+        el('p',{textContent:'Status: '+(p.status||'Not specified')}),
+        btn('Close',()=>detail.close()));
+      detail.showModal();
+    }));
+    return card;
+  };
+  const ext=r=>(String(r.file||'').split('.').pop()||'FILE').toUpperCase();
+  const resource=(r,n)=>{
+    const card=el('article',{className:'card'});
+    card.append(r.cover?el('img',{src:r.cover,alt:r.title||'Resource cover',loading:'lazy'}):thumb(ext(r),n),
+      el('small',{textContent:[r.type,ext(r),r.size].filter(Boolean).join('  /  ')}),
+      el('h3',{textContent:r.title||'Untitled resource'}),el('p',{textContent:r.text||''}));
+    if(ext(r)==='PDF')card.append(btn('Preview PDF ↗',()=>show(r.title||'PDF preview','viewer.html?f='+encodeURIComponent(r.file)),'primary'));
+    card.append(el('a',{className:'btn secondary',href:r.file,download:'',textContent:'Download file ↓'}));
+    return card;
+  };
+  function library(items,cats,key,make){
+    const list=$(key+'List'),q=$(key+'Search'),ft=$(key+'Type'),filter=$(key+'Filter');
+    if(!list||!q||!filter)return;
+    let cat='';
+    const draw=()=>{
+      const query=q.value.trim().toLowerCase();
+      const found=items.filter(x=>(!cat||x.type===cat)&&(!ft||!ft.value||ext(x)===ft.value)&&JSON.stringify(x).toLowerCase().includes(query));
+      list.replaceChildren(...(found.length?found.map(make):[el('p',{className:'empty-state',textContent:'Nothing found. Try another search or category.'})]));
+    };
+    const categories=[...new Set([...(cats||[]),...items.map(x=>x.type).filter(Boolean)])];
+    ['',...categories].forEach(c=>{
+      const b=el('button',{type:'button',textContent:c||'All',className:c?'':'on',onclick:()=>{
+        cat=c;[...filter.children].forEach(x=>x.classList.toggle('on',x===b));draw();
+      }});
+      filter.append(b);
+    });
+    if(ft){[...new Set(items.map(ext))].forEach(v=>ft.add(new Option(v)));ft.addEventListener('change',draw);}
+    q.addEventListener('input',draw);draw();
+  }
+  library(C.projects||[],C.projectCategories||[],'proj',project);
+  library(C.resources||[],C.resourceCategories||[],'res',resource);
+  const featured=$('featured');if(featured)featured.append(...(C.projects||[]).slice(0,3).map(project));
+  const viewToggle=$('viewToggle');if(viewToggle)viewToggle.onclick=()=>{
+    const list=$('projList').classList.toggle('list');viewToggle.textContent=list?'▦ Grid view':'☷ List view';
+  };
+  $('viewerClose').onclick=()=>$('viewer').close();
+  $('viewer').addEventListener('close',()=>$('viewerFrame').src='about:blank');
+  const observer=('IntersectionObserver' in window)?new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('in-view');observer.unobserve(entry.target)}});
+  },{threshold:.12}):null;
+  if(observer)document.querySelectorAll('.section-heading,.expertise-card,.section-rail,.gis-heading,.contact-content').forEach(node=>{
+    node.classList.add('reveal');observer.observe(node);
+  });
 })();
