@@ -7,7 +7,7 @@ $('brandName').textContent=cfg.name||'Your Name';$('contactName').textContent=cf
 $('tagline') && ($('tagline').textContent=cfg.tagline||'');
 $('location').textContent=cfg.location||'Nepal';$('contactLocation').textContent=cfg.location||'Nepal';
 const availability=document.getElementById('availability');if(availability)availability.textContent=cfg.availability||'Open to collaboration';
-$('brandName').previousElementSibling.innerHTML=safe(cfg.initials||'NS')+'<img src="images/profile.jpg" alt="" onerror="this.remove()">';
+const brandMark=document.querySelector('.brand-mark');if(brandMark)brandMark.innerHTML=safe(cfg.initials||'NS')+'<img src="images/profile.jpg" alt="" onerror="this.remove()">';
 $('emailLink').href=`mailto:${cfg.email||'your.email@example.com'}`;$('year').textContent=new Date().getFullYear();
 const socials=[];if(cfg.linkedin)socials.push(`<a href="${safe(cfg.linkedin)}" target="_blank" rel="noopener">LinkedIn ↗</a>`);if(cfg.github)socials.push(`<a href="${safe(cfg.github)}" target="_blank" rel="noopener">GitHub ↗</a>`);$('socialLinks').innerHTML=socials.join('');
 $('menuToggle').addEventListener('click',()=>$('nav').classList.toggle('open'));document.querySelectorAll('#nav a').forEach(a=>a.addEventListener('click',()=>$('nav').classList.remove('open')));

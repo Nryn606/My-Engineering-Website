@@ -10,5 +10,6 @@ window.SITE_CONFIG = {
   linkedin: "",
   github: "",
   about: "I work across civil engineering, hydropower development and project management. This website is a place to share professional work, technical notes, project experience and useful GIS resources.",
-  availability: "Open to professional collaboration"
+  availability: "Open to professional collaboration",
+  quote: { label: "Engineering ethos", text: "Good infrastructure disappears into daily life. You only notice it when it fails.", cite: "Narayan Shrestha" }
 };

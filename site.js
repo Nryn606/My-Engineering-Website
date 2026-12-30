@@ -1,7 +1,9 @@
 (() => {
   const C=window.SITE_CONTENT||{},$=id=>document.getElementById(id);
   const el=(tag,props={},...kids)=>{const n=document.createElement(tag);Object.assign(n,props);n.append(...kids);return n};
-  const links=[...document.querySelectorAll('#nav a')];
+  const Q=(window.SITE_CONFIG||{}).quote;
+if(Q){const ql=$('quoteLabel'),qt=$('quoteText'),qc=$('quoteCite');if(ql&&Q.label)ql.textContent=Q.label;if(qt&&Q.text)qt.textContent=Q.text;if(qc&&Q.cite)qc.textContent='— '+Q.cite}
+const links=[...document.querySelectorAll('#nav a')];
   const mark=()=>{
     let id='home';
     document.querySelectorAll('main section[id]').forEach(s=>{if(s.getBoundingClientRect().top<innerHeight*.42)id=s.id});
@@ -14,7 +16,7 @@
     if(typeof $('viewer').showModal==='function')$('viewer').showModal();else window.open(src,'_blank','noopener');
   };
   const btn=(textContent,onclick,c='secondary')=>el('button',{className:'btn '+c,type:'button',textContent,onclick});
-  const thumb=(text,n)=>el('div',{className:'thumb t'+n%3,textContent,ariaHidden:'true'});
+  const thumb=(text,n)=>el('div',{className:'thumb t'+n%3,textContent:text,ariaHidden:'true'});
   const detail=el('dialog',{id:'detail'});document.body.append(detail);
   const explore=p=>/^https?:\/\//i.test(p.path)?window.open(p.path,'_blank','noopener'):show(p.title,p.path);
   const project=(p,n)=>{

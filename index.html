@@ -15,10 +15,12 @@
 <link rel="preconnect" href="https://unpkg.com">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <link rel="stylesheet" href="styles.css">
+<link rel="icon" href="images/profile.jpg">
 <link rel="stylesheet" href="theme.css">
 <title>Narayan Shrestha | Engineering & GIS</title>
 </head>
 <body>
+<div class="starfield" aria-hidden="true"></div>
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar">
   <a class="brand" href="#home" aria-label="Narayan Shrestha home"><span class="brand-mark">NS</span><span class="brand-copy"><b id="brandName">Narayan Shrestha</b><small>ENGINEERING · GIS · DIGITAL</small></span></a>
@@ -36,7 +38,9 @@
     <p class="hero-kicker">Engineering insight. Geospatial intelligence.</p>
     <h1>Building ideas<br>into <span class="gradient-text">real-world</span><br>possibilities<span class="hero-period">.</span></h1>
     <p class="hero-description">I’m <strong>Narayan Shrestha</strong>, a civil engineer working across hydropower development, project delivery, hydrology and GIS. This is my space for professional work, practical tools and ideas worth sharing.</p>
-    <div class="hero-actions"><a class="btn primary" href="#projects">Explore my work <span>↗</span></a><a class="btn secondary" href="#about">Discover my profile <span>↓</span></a></div>
+    <div class="hero-actions"><a class="btn primary" href="#projects"><i class="btn-dot"></i>Explore my work <span>↗</span></a><a class="btn secondary" href="#about">Discover my profile <span>↓</span></a></div>
+    <div class="hero-tags" id="heroTags"><span>Hydropower</span><span>GIS & Mapping</span><span>Civil Engineering</span></div>
+    <blockquote class="hero-quote"><span class="quote-label" id="quoteLabel">Engineering ethos</span><p id="quoteText">Good infrastructure disappears into daily life. You only notice it when it fails.</p><cite id="quoteCite">Narayan Shrestha</cite></blockquote>
     <div class="hero-meta"><span><i></i> Based in <b id="location">Nepal</b></span><span>HYDROPOWER / GIS / ENGINEERING</span></div>
   </div>
   <div class="hero-art" aria-label="Abstract topographic map illustration">
@@ -47,6 +51,15 @@
   </div>
   <a class="scroll-cue" href="#expertise"><span></span> SCROLL TO EXPLORE</a>
 </section>
+<section class="section home-explore"><div class="section-rail"><span>EXPLORE</span><div></div></div><div class="section-body">
+<h2>Featured <em>work.</em></h2><div class="cards" id="featured"></div>
+<h3 class="explore-label">Jump to a section</h3>
+<div class="cards explore-grid">
+<a class="card explore-card" href="#about"><span class="explore-icon">◧</span><h3>Professional profile</h3><p>Experience, education and skills.</p></a>
+<a class="card explore-card" href="#gis"><span class="explore-icon">⌖</span><h3>Interactive GIS maps</h3><p>Hydropower project explorer.</p></a>
+<a class="card explore-card" href="#projects"><span class="explore-icon">▦</span><h3>Projects & applications</h3><p>Tools, games and experiments.</p></a>
+<a class="card explore-card" href="#resources"><span class="explore-icon">▤</span><h3>Resources library</h3><p>Guidelines and design sheets.</p></a>
+</div></div></section>
 <div class="ticker"><span>HYDROPOWER DEVELOPMENT</span><i>✳</i><span>GEOSPATIAL TECHNOLOGY</span><i>✳</i><span>CIVIL ENGINEERING</span><i>✳</i><span>PROJECT DELIVERY</span><i>✳</i><span>DATA & DESIGN</span></div>
 <section class="section section-intro" id="expertise">
   <div class="section-rail"><span>01 / WHAT I DO</span><div></div></div>

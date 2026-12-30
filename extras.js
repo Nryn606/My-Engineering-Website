@@ -29,7 +29,7 @@
           el('p',{textContent:j[4]||''})
         )
       )),
-      el('div',{className:'cards'},...Object.entries(P.more||{}).map(([key,values])=>
+      el('p',{className:'scroll-hint',textContent:'Scroll sideways for more \u2192'}),el('div',{className:'cards'},...Object.entries(P.more||{}).map(([key,values])=>
         el('article',{className:'card'},el('h3',{textContent:key}),el('ul',{},...(values||[]).map(value=>el('li',{textContent:value}))))
       ))
     );
