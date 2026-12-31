@@ -1,58 +1,6 @@
-/* Theme preferences and restrained interaction polish */
+/* Single dark / green theme — no light mode option anymore. */
 :root{--accent: #39df83;--accent-soft:#a0f4b9}
 html{scroll-padding-top:90px}
 #nav a.current{color:var(--accent)}
 .brand-mark{position:relative;overflow:hidden}
 .leaflet-container,.attrs{color:#10251a}
-[data-theme="light"]{color-scheme:light;--bg:#f4f8f4;--bg-2:#edf4ee;--surface:#fff;--surface-2:#eaf3ec;--ink:#15271a;--muted:#5e7363;--subtle:#7d9181;--line:rgba(26,75,39,.15);--green:#168b49;--green-2:#287b45;--green-deep:#dff2e4;--shadow:0 24px 80px rgba(30,70,40,.12)}
-[data-theme="light"] body{background:var(--bg);color:var(--ink)}
-[data-theme="light"] .topbar{background:rgba(246,250,246,.88)}
-[data-theme="light"] .brand-mark{background:#e4f5e8;color:#14743c}
-[data-theme="light"] .hero{background:radial-gradient(ellipse at 82% 46%,#d5f0dc 0%,transparent 40%),linear-gradient(135deg,#f6fbf6,#edf6ef 60%,#e5f1e8)}
-[data-theme="light"] .hero h1{color:#13291a}
-[data-theme="light"] .hero-kicker,[data-theme="light"] .hero-description{color:#536c59}
-[data-theme="light"] .hero-description strong{color:#173b22}
-[data-theme="light"] .hero-meta{color:#68816e}
-[data-theme="light"] .hero-meta b{color:#244d2d}
-[data-theme="light"] .hero-grid{opacity:.22}
-[data-theme="light"] .ticker{background:#e6f1e8;color:#45634b}
-[data-theme="light"] .expertise-card,[data-theme="light"] .card{background:#fff;color:#183321}
-[data-theme="light"] .profile-lead{color:#47614d}
-[data-theme="light"] .profile-details .card ul,[data-theme="light"] .profile-details>p{color:#617665}
-[data-theme="light"] .timeline summary{color:#183321}
-[data-theme="light"] .gis-section{background:radial-gradient(ellipse at 75% 5%,#d8f0de 0%,transparent 38%),#eaf4ec}
-[data-theme="light"] .gis-heading p:not(.overline){color:#5a725f}
-[data-theme="light"] .gis-stat{border-color:#bdd4c2}
-[data-theme="light"] .gis-stat span{color:#355a3d}
-[data-theme="light"] .gis-stat small{color:#6a886f}
-[data-theme="light"] .find{background:#fff;color:#193321}
-[data-theme="light"] .chips button{color:#536b59}
-[data-theme="light"] .chips button.on,[data-theme="light"] .chips button:hover{background:#e0f3e5;color:#176d39}
-[data-theme="light"] .contact-section{background:radial-gradient(ellipse at 90% 20%,#d7f0de 0%,transparent 40%),#eaf4ec}
-[data-theme="light"] .contact-content>p:not(.overline){color:#5a725f}
-[data-theme="light"] .contact-bottom b{color:#183321}
-[data-theme="light"] .contact-bottom span{color:#647d69}
-[data-theme="light"] .contact-bottom{border-color:#c7ddcb}
-[data-theme="light"] footer{background:#dfece2;color:#5c7562}
-[data-theme="light"] footer a{color:#285b35}
-[data-theme="light"] .btn.secondary{color:#23452b;border-color:#a8c6ae;background:#ffffff80}
-[data-theme="light"] .float-card{background:#f5fff7e8;border-color:#b5d8bd}
-[data-theme="light"] .float-card b{color:#244d2d}
-[data-theme="light"] .float-card small{color:#68836e}
-[data-theme="light"] .art-caption{color:#66866e}
-[data-theme="light"] .brand-copy small{color:#66816d}
-[data-theme="light"] .topbar nav{color:#47624c}
-[data-theme="light"] .topbar nav a{color:#47624c}
-[data-theme="light"] .topbar nav a:hover,[data-theme="light"] .topbar nav a.current{color:#168b49}
-[data-theme="light"] .nav-contact{color:#168b49!important;border-color:#9bc9a5}
-[data-theme="light"] .theme-toggle{color:#168b49}
-[data-theme="light"] .section-rail{color:#168b49}
-[data-theme="light"] .section-rail div{background:#8cbd97}
-[data-theme="light"] .overline{color:#168b49}
-[data-theme="light"] .profile-portrait{background:#e1f1e5;color:#168b49}
-[data-theme="light"] .text-link{color:#168b49}
-[data-theme="light"] .cv-preview{color:#647d69}
-[data-theme="light"] .contact-actions .btn.secondary{color:#23452b}
-@media(max-width:760px){[data-theme="light"] .topbar nav{background:#f4faf5}}
-
-[data-theme="light"] #detail{background:#fff;color:#183321;border-color:#9bc9a5}

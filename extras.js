@@ -1,19 +1,6 @@
 (() => {
   const $=id=>document.getElementById(id);
   const el=(tag,props={},...children)=>{const node=document.createElement(tag);Object.assign(node,props);node.append(...children);return node};
-  const root=document.documentElement;
-  let theme='dark';
-  try{theme=localStorage.getItem('theme')||'dark'}catch(e){}
-  root.dataset.theme=theme;
-  const themeButton=$('theme');
-  const setTheme=value=>{
-    theme=value;root.dataset.theme=value;
-    if(themeButton){themeButton.textContent=value==='dark'?'◐':'☼';themeButton.setAttribute('aria-label',value==='dark'?'Switch to light theme':'Switch to dark theme')}
-    try{localStorage.setItem('theme',value)}catch(e){}
-  };
-  setTheme(theme);
-  if(themeButton)themeButton.addEventListener('click',()=>setTheme(theme==='dark'?'light':'dark'));
-
   const P=window.SITE_PROFILE||{};
   const intro=$('profileIntro');
   if(intro&&P.intro)intro.textContent=P.intro;
@@ -28,11 +15,39 @@
           el('p',{textContent:j[3]||''}),
           el('p',{textContent:j[4]||''})
         )
-      )),
-      el('p',{className:'scroll-hint',textContent:'Scroll sideways for more \u2192'}),el('div',{className:'cards'},...Object.entries(P.more||{}).map(([key,values])=>
-        el('article',{className:'card'},el('h3',{textContent:key}),el('ul',{},...(values||[]).map(value=>el('li',{textContent:value}))))
       ))
     );
+  }
+
+  /* Education / Skills / Other experience / Training / Research / Languages:
+     a full-width row that scrolls itself slowly right-to-left, with manual controls */
+  const track=$('moreTrack');
+  if(track){
+    const buildCards=()=>Object.entries(P.more||{}).map(([key,values])=>
+      el('article',{className:'card'},el('h3',{textContent:key}),el('ul',{},...(values||[]).map(value=>el('li',{textContent:value}))))
+    );
+    track.append(...buildCards(),...buildCards()); // a duplicated set gives a seamless loop
+    const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let playing=!reduceMotion,hovered=false;
+    const playBtn=$('morePlay');
+    const setPlayLabel=()=>{if(playBtn){playBtn.textContent=playing?'⏸':'▶';playBtn.setAttribute('aria-label',playing?'Pause scrolling':'Resume scrolling')}};
+    setPlayLabel();
+    const step=()=>{
+      if(playing&&!hovered){
+        track.scrollLeft+=.6;
+        const half=track.scrollWidth/2;
+        if(track.scrollLeft>=half)track.scrollLeft-=half;
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    playBtn?.addEventListener('click',()=>{playing=!playing;setPlayLabel()});
+    $('moreLeft')?.addEventListener('click',()=>track.scrollBy({left:-300,behavior:'smooth'}));
+    $('moreRight')?.addEventListener('click',()=>track.scrollBy({left:300,behavior:'smooth'}));
+    track.addEventListener('mouseenter',()=>hovered=true);
+    track.addEventListener('mouseleave',()=>hovered=false);
+    track.addEventListener('focusin',()=>hovered=true);
+    track.addEventListener('focusout',()=>hovered=false);
   }
   const copyText=async(text,button)=>{
     try{
