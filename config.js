@@ -11,5 +11,5 @@ window.SITE_CONFIG = {
   github: "",
   about: "I work across civil engineering, hydropower development and project management. This website is a place to share professional work, technical notes, project experience and useful GIS resources.",
   availability: "Open to professional collaboration",
-  quote: { label: "Ethos", text: "Every great story has a beginning, middle & end, not necessarily in that order.", cite: "Narayan Shrestha" }
+  quote: { label: "Engineering ethos", text: "Good infrastructure disappears into daily life. You only notice it when it fails.", cite: "Narayan Shrestha" }
 };
